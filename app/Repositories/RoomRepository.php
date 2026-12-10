@@ -36,6 +36,15 @@ class RoomRepository
         $this->pdo = $pdo;
     }
 
+    /**
+     * Expose the shared PDO connection so ReservationService can coordinate
+     * transactions on the single connection used by both repositories.
+     */
+    public function getPdo(): PDO
+    {
+        return $this->pdo;
+    }
+
     /* ==========================================================
      * FLOORS
      * ========================================================== */
