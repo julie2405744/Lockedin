@@ -13,13 +13,14 @@ require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../app/Core/Auth.php';
 require_once __DIR__ . '/../../app/Core/Csrf.php';
 require_once __DIR__ . '/../../app/Core/helpers.php';
-require_once __DIR__ . '/../../app/Repositories/RoomRepository.php';
+require_once __DIR__ . '/../../app/Services/RoomService.php';
 
 Auth::startSession();
 Auth::requireAdmin();
 
-$repo       = new RoomRepository($pdo);
-$basePath   = defined('BASE_PATH') ? BASE_PATH : '';
+$roomService = new RoomService($pdo);
+$repo        = new RoomRepository($pdo);
+$basePath    = defined('BASE_PATH') ? BASE_PATH : '';
 $pageStyles = '<link rel="stylesheet" href="' . esc($basePath) . '/assets/css/room-management.css">';
 
 $errors  = [];
@@ -44,7 +45,7 @@ if ($requestedId > 0) {
     $old['description'] = (string) $editing['description'];
 }
 
-/* ── POST: validate and save ─────────────────────────────────── */
+/* ── POST: validate + save through RoomService ───────────────── */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!Csrf::validate($_POST['csrf_token'] ?? '')) {
         $errors['general'] = 'Your session expired. Please refresh the page and try again.';
@@ -52,49 +53,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $old['name']        = trim((string) ($_POST['name'] ?? ''));
         $old['description'] = trim((string) ($_POST['description'] ?? ''));
 
-        if ($old['name'] === '') {
-            $errors['name'] = 'Facility name is required.';
-        } elseif (mb_strlen($old['name']) > 100) {
-            $errors['name'] = 'Facility name must be 100 characters or fewer.';
-        } else {
-            $existing = $repo->findFacilityByName($old['name']);
-            if ($existing !== null && (!$editing || (int) $existing['id'] !== (int) $editing['id'])) {
-                $errors['name'] = 'A facility called "' . $old['name'] . '" already exists.';
-            }
+        $result = $editing === null
+            ? $roomService->createFacility($_POST)
+            : $roomService->updateFacility((int) $editing['id'], $_POST);
+
+        if ($result['success']) {
+            $_SESSION['rooms_flash'] = ['type' => 'success', 'message' => $result['message']];
+
+            header('Location: ' . $basePath . '/admin/facilities.php');
+            exit;
         }
 
-        if (mb_strlen($old['description']) > 255) {
-            $errors['description'] = 'Description must be 255 characters or fewer.';
-        }
-
-        if ($errors === []) {
-            try {
-                if ($editing === null) {
-                    $repo->createFacility([
-                        'name'        => $old['name'],
-                        'description' => $old['description'] !== '' ? $old['description'] : null,
-                    ]);
-                    $_SESSION['rooms_flash'] = ['type' => 'success', 'message' => 'Facility "' . $old['name'] . '" created. It is now selectable on the room form.'];
-                } else {
-                    $repo->updateFacility((int) $editing['id'], [
-                        'name'        => $old['name'],
-                        'description' => $old['description'] !== '' ? $old['description'] : null,
-                    ]);
-                    $_SESSION['rooms_flash'] = ['type' => 'success', 'message' => 'Facility "' . $old['name'] . '" updated.'];
-                }
-
-                header('Location: ' . $basePath . '/admin/facilities.php');
-                exit;
-            } catch (PDOException $e) {
-                error_log('Facility save failed: ' . $e->getMessage());
-
-                if ($e->getCode() === '23000') {
-                    $errors['name'] = 'A facility with this name already exists.';
-                } else {
-                    $errors['general'] = 'The facility could not be saved. Please try again, and contact the team lead if it keeps failing.';
-                }
-            }
-        }
+        $errors = $result['data']['errors'] ?? ['general' => $result['message']];
     }
 }
 

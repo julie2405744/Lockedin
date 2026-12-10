@@ -13,12 +13,13 @@ require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../app/Core/Auth.php';
 require_once __DIR__ . '/../../app/Core/Csrf.php';
 require_once __DIR__ . '/../../app/Core/helpers.php';
-require_once __DIR__ . '/../../app/Repositories/RoomRepository.php';
+require_once __DIR__ . '/../../app/Services/RoomService.php';
 
 Auth::startSession();
 Auth::requireAdmin();
 
 $currentUser = Auth::user();
+$roomService = new RoomService($pdo);
 $repo        = new RoomRepository($pdo);
 $basePath    = defined('BASE_PATH') ? BASE_PATH : '';
 $pageStyles  = '<link rel="stylesheet" href="' . esc($basePath) . '/assets/css/room-management.css">';
@@ -29,28 +30,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!Csrf::validate($_POST['csrf_token'] ?? '')) {
         $_SESSION['rooms_flash'] = ['type' => 'danger', 'message' => 'Your session expired. Please refresh and try again.'];
     } else {
-        $id       = (int) ($_POST['facility_id'] ?? 0);
-        $action   = (string) ($_POST['action'] ?? '');
-        $facility = $id > 0 ? $repo->findFacilityById($id) : null;
+        $id     = (int) ($_POST['facility_id'] ?? 0);
+        $action = (string) ($_POST['action'] ?? '');
 
-        if ($facility === null) {
-            $_SESSION['rooms_flash'] = ['type' => 'danger', 'message' => 'Facility not found — it may already have been removed by another admin.'];
-        } elseif ($action !== 'remove') {
+        if ($action !== 'remove') {
             $_SESSION['rooms_flash'] = ['type' => 'danger', 'message' => 'Unknown action.'];
         } else {
-            $roomsUsing = $repo->findRoomCountsByFacility()[$id] ?? 0;
+            $result = $roomService->deleteFacility($id);
 
-            if ($roomsUsing > 0) {
-                $_SESSION['rooms_flash'] = ['type' => 'danger', 'message' => 'Facility "' . $facility['name'] . '" is still attached to ' . $roomsUsing . ' ' . ($roomsUsing === 1 ? 'room' : 'rooms') . '. Remove it from those rooms first.'];
-            } else {
-                try {
-                    $repo->deleteFacility($id);
-                    $_SESSION['rooms_flash'] = ['type' => 'success', 'message' => 'Facility "' . $facility['name'] . '" removed.'];
-                } catch (PDOException $e) {
-                    error_log('Facility delete failed: ' . $e->getMessage());
-                    $_SESSION['rooms_flash'] = ['type' => 'danger', 'message' => 'Facility "' . $facility['name'] . '" could not be removed — it is in use by a room.'];
-                }
-            }
+            $_SESSION['rooms_flash'] = [
+                'type'    => $result['success'] ? 'success' : 'danger',
+                'message' => $result['message'],
+            ];
         }
     }
 

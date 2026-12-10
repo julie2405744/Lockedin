@@ -13,13 +13,14 @@ require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../app/Core/Auth.php';
 require_once __DIR__ . '/../../app/Core/Csrf.php';
 require_once __DIR__ . '/../../app/Core/helpers.php';
-require_once __DIR__ . '/../../app/Repositories/RoomRepository.php';
+require_once __DIR__ . '/../../app/Services/RoomService.php';
 
 Auth::startSession();
 Auth::requireAdmin();
 
-$repo       = new RoomRepository($pdo);
-$basePath   = defined('BASE_PATH') ? BASE_PATH : '';
+$roomService = new RoomService($pdo);
+$repo        = new RoomRepository($pdo);
+$basePath    = defined('BASE_PATH') ? BASE_PATH : '';
 $pageStyles = '<link rel="stylesheet" href="' . esc($basePath) . '/assets/css/room-management.css">';
 
 $errors  = [];
@@ -45,7 +46,7 @@ if ($requestedId > 0) {
     $old['description']  = (string) $editing['description'];
 }
 
-/* ── POST: validate and save ─────────────────────────────────── */
+/* ── POST: validate + save through RoomService ───────────────── */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!Csrf::validate($_POST['csrf_token'] ?? '')) {
         $errors['general'] = 'Your session expired. Please refresh the page and try again.';
@@ -54,53 +55,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $old['name']         = trim((string) ($_POST['name'] ?? ''));
         $old['description']  = trim((string) ($_POST['description'] ?? ''));
 
-        if ($old['floor_number'] === '') {
-            $errors['floor_number'] = 'Floor number is required.';
-        } elseif (!ctype_digit($old['floor_number']) || (int) $old['floor_number'] < 1 || (int) $old['floor_number'] > 999) {
-            $errors['floor_number'] = 'Enter a whole number between 1 and 999.';
-        } else {
-            $existing = $repo->findFloorByNumber((int) $old['floor_number']);
-            if ($existing !== null && (!$editing || (int) $existing['id'] !== (int) $editing['id'])) {
-                $errors['floor_number'] = 'Floor number ' . $old['floor_number'] . ' is already in use by "' . $existing['name'] . '".';
-            }
+        $result = $editing === null
+            ? $roomService->createFloor($_POST)
+            : $roomService->updateFloor((int) $editing['id'], $_POST);
+
+        if ($result['success']) {
+            $_SESSION['rooms_flash'] = ['type' => 'success', 'message' => $result['message']];
+
+            header('Location: ' . $basePath . '/admin/floors.php');
+            exit;
         }
 
-        if ($old['name'] === '') {
-            $errors['name'] = 'Floor name is required.';
-        } elseif (mb_strlen($old['name']) > 100) {
-            $errors['name'] = 'Floor name must be 100 characters or fewer.';
-        }
-
-        if (mb_strlen($old['description']) > 1000) {
-            $errors['description'] = 'Description must be 1000 characters or fewer.';
-        }
-
-        if ($errors === []) {
-            try {
-                if ($editing === null) {
-                    $repo->createFloor([
-                        'floor_number' => (int) $old['floor_number'],
-                        'name'         => $old['name'],
-                        'description'  => $old['description'] !== '' ? $old['description'] : null,
-                        'status'       => 'active',
-                    ]);
-                    $_SESSION['rooms_flash'] = ['type' => 'success', 'message' => 'Floor "' . $old['name'] . '" created and active.'];
-                } else {
-                    $repo->updateFloor((int) $editing['id'], [
-                        'floor_number' => (int) $old['floor_number'],
-                        'name'         => $old['name'],
-                        'description'  => $old['description'] !== '' ? $old['description'] : null,
-                    ]);
-                    $_SESSION['rooms_flash'] = ['type' => 'success', 'message' => 'Floor "' . $old['name'] . '" updated.'];
-                }
-
-                header('Location: ' . $basePath . '/admin/floors.php');
-                exit;
-            } catch (PDOException $e) {
-                error_log('Floor save failed: ' . $e->getMessage());
-                $errors['general'] = 'The floor could not be saved. If you changed the floor number, another floor may already use it.';
-            }
-        }
+        $errors = $result['data']['errors'] ?? ['general' => $result['message']];
     }
 }
 
