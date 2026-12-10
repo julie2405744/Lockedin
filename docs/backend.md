@@ -51,9 +51,9 @@ Every service method that performs an action (create, update, cancel, approve, r
 | Member | Owned Backend Files | Do NOT Touch |
 |---|---|---|
 | **Shared (Frozen)** | `database.sql`, `config/database.php`, `app/Core/helpers.php` | Nobody edits without team approval |
-| **Member 1** | `app/Core/Auth.php`, `app/Core/Csrf.php`, `app/Repositories/UserRepository.php`, `app/Services/AuthService.php`, `public/login.php`, `public/register.php`, `public/logout.php`, `public/profile.php` | Any `Room*`, `Reservation*`, `Report*`, `AdminReview*`, `public/student/*`, `public/admin/*` |
+| **Member 1** | `app/Core/Auth.php`, `app/Core/Csrf.php`, `app/Repositories/UserRepository.php`, `app/Services/AuthService.php`, `public/login.php`, `public/register.php`, `public/logout.php`, `public/profile.php` *(Auth done)* **+ `app/Repositories/ReservationRepository.php`** *(co-assisting Member 3)* | Any `Room*`, `ReservationService.php`, `Report*`, `AdminReview*`, `public/student/*`, `public/admin/*` |
 | **Member 2** | `app/Repositories/RoomRepository.php`, `app/Services/RoomService.php`, `public/admin/floors.php`, `public/admin/floor-form.php`, `public/admin/rooms.php`, `public/admin/room-form.php`, `public/admin/facilities.php`, `public/admin/facility-form.php`, `public/admin/operating-hours.php`, `public/admin/operating-hours-editor.php`, `public/admin/closures.php`, `public/admin/closure-form.php` | Any `Auth*`, `Reservation*`, `Report*`, `AdminReview*`, `public/student/*`, Member 5's `public/admin/*` |
-| **Member 3** | `app/Repositories/ReservationRepository.php`, `app/Services/ReservationService.php` | Any `Auth*`, `Room*`, `Report*`, `AdminReview*`, `public/student/*`, `public/admin/*` |
+| **Member 3** | `app/Services/ReservationService.php` | Any `Auth*`, `Room*`, `ReservationRepository.php`, `Report*`, `AdminReview*`, `public/student/*`, `public/admin/*` |
 | **Member 4** | `public/student/dashboard.php`, `public/student/rooms.php`, `public/student/room-details.php`, `public/student/reservations.php`, `public/student/reservation-details.php`, `public/student/reservation-cancel.php`, `public/student/reservation-modify.php`, delete `app/Modules/Student/_sample-data.php` | Any `app/Services/*`, `app/Repositories/*`, `app/Core/*`, `public/admin/*` |
 | **Member 5** | `app/Repositories/ReportRepository.php`, `app/Services/ReportService.php`, `app/Repositories/AdminReviewRepository.php`, `app/Services/AdminReviewService.php`, `public/admin/dashboard.php`, `public/admin/reservations.php`, `public/admin/reservation-details.php`, `public/admin/modifications.php`, `public/admin/modification-details.php`, `public/admin/reports.php` | Any `Auth*`, `Room*`, `Reservation*`, `public/student/*`, Member 2's `public/admin/*` |
 
@@ -67,71 +67,112 @@ $reviewService      = new AdminReviewService(new AdminReviewRepository($pdo), $p
 ```
 
 ### 0.6 Recommended Integration Order
-1. **Member 1** (already 90% done — quick cleanup)
-2. **Member 2** (already has `RoomRepository.php` — add `RoomService.php` & wire admin room pages)
-3. **Member 3** (create `ReservationRepository.php` & `ReservationService.php` — core booking engine)
-4. **Member 4** (connect all 7 `public/student/*.php` pages to `RoomService` & `ReservationService`, delete `_sample-data.php`)
-5. **Member 5** (already 90% done — wire `ReservationService.php` require, fix inactive-room check in `ReportService`, verify end-to-end)
+1. **Member 1 (Part A — Auth):** **DONE & VERIFIED.**
+2. **Member 1 (Part B — `ReservationRepository.php`)** & **Member 2 (`RoomService.php`):** Can be done in parallel right now.
+3. **Member 3 (`ReservationService.php`):** Uses Member 1's `ReservationRepository.php` and Member 2's `RoomRepository.php`.
+4. **Member 4 (Student pages)** & **Member 5 (Admin integration fixes):** Can run in parallel once `RoomService.php` and `ReservationService.php` exist.
+5. **Member 1 + Member 3:** Run the reservation edge-case tests together before merging to `test`.
 
 ---
 
-## 1. Member 1 Prompt — Authentication & User Management
+## 1. Member 1 Prompt — Authentication (Done) + `ReservationRepository` (Assisting Member 3)
 
 > **Agent Prompt:**
-> You are implementing **Member 1's backend tasks** for the InFocus Study Room Booking System.
+> You are implementing **Member 1's remaining backend task** for the InFocus Study Room Booking System.
 > Read Section 0 of `docs/backend.md` first and follow every rule strictly. Keep all code short, clean, and beginner-friendly.
 
-### Current Status in Repo (Already Implemented)
-Read these existing files first so you do not rewrite working code:
-- `app/Core/Auth.php` — Session start, `setUser()`, `user()`, `isLoggedIn()`, `isAdmin()`, `isStudent()`, `requireLogin()`, `requireAdmin()`, `requireStudent()`, `id()`, `logout()`.
-- `app/Core/Csrf.php` — `generate()`, `field()`, `validate()`, `rotate()`.
-- `app/Repositories/UserRepository.php` — `findByEmail()`, `findById()`, `create()`, `updateName()`, `updatePassword()`.
-- `app/Services/AuthService.php` — `register()`, `login()`, `logout()`.
-- `public/login.php`, `public/register.php`, `public/logout.php`, `public/profile.php`.
+### Current Status in Repo
+- **Part A — Authentication & User Management: DONE & VERIFIED!**
+  - `app/Core/Auth.php` (`requireRole`, `requireAdmin`, `requireStudent`, etc.), `app/Core/Csrf.php`, `app/Repositories/UserRepository.php`, `app/Services/AuthService.php` (`register`, `login`, `updateName`, `changePassword`, `logout`), and `public/login.php`, `register.php`, `logout.php`, `profile.php` are all complete and tested. Do NOT break them.
+- **Part B — Assisting Member 3 (To Do):**
+  - To balance workload with zero merge conflicts, Member 1 owns **`app/Repositories/ReservationRepository.php`** (pure PDO prepared SQL queries), while Member 3 owns **`app/Services/ReservationService.php`** (business rules, cutoffs, and transactions).
 
-### Files You May Edit
-- `app/Core/Auth.php`
-- `app/Services/AuthService.php`
-- `app/Repositories/UserRepository.php` (only if needed)
-- `public/profile.php`
-- `public/login.php` (only if needed)
-- `public/register.php` (only if needed)
+### Files You May Create
+- **CREATE:** `app/Repositories/ReservationRepository.php`
 
-### Exact Tasks to Finish
-1. **Add `Auth::requireRole(string $role): void` in `app/Core/Auth.php`:**
-   - Call `self::requireLogin();`
-   - If `(self::user()['role'] ?? '') !== $role`, return HTTP 403 and require `app/Views/errors/403.php`, then `exit`.
-   - Keep `requireAdmin()` and `requireStudent()` working as-is (they can call `self::requireRole('admin')` / `self::requireRole('student')`).
+*(Do NOT create or edit `ReservationService.php`, `RoomRepository.php`, `AdminReviewService.php`, or any `public/*` files.)*
 
-2. **Move profile update logic from `public/profile.php` into `app/Services/AuthService.php`:**
-   Currently, `public/profile.php` directly creates `UserRepository` and runs `password_verify()` / `password_hash()`. Move those into two simple methods in `AuthService`:
-   - `public function updateName(int $userId, string $name): array`
-     - Trim `$name`. Validate not empty and `mb_strlen($name) <= 120`.
-     - Call `$this->userRepo->updateName($userId, $name)`.
-     - Update the session user name via `Auth::setUser(...)` (keeping `id`, `email`, `role`).
-     - Return `['success' => true, 'message' => 'Your name has been updated.', 'data' => null]` (or `success => false` with a clear message).
-   - `public function changePassword(int $userId, string $email, string $currentPassword, string $newPassword, string $confirmPassword): array`
-     - Validate all fields present, `strlen($newPassword) >= 8`, `$newPassword === $confirmPassword`.
-     - Fetch user via `$this->userRepo->findByEmail($email)` and verify `$currentPassword` with `password_verify()`.
-     - Hash with `password_hash($newPassword, PASSWORD_DEFAULT)` and save via `$this->userRepo->updatePassword($userId, $hash)`.
-     - Return `['success' => true, 'message' => 'Your password has been changed.', 'data' => null]` (or `success => false` with field/general message).
-   - Update `public/profile.php` to call `$authService->updateName(...)` and `$authService->changePassword(...)` instead of using `UserRepository` directly.
+### Exact Task: Create `app/Repositories/ReservationRepository.php`
+Write a clean, beginner-friendly PDO repository class.
+- **Rule 1:** Use PDO prepared statements ONLY (`:param`). Never concatenate user input into SQL.
+- **Rule 2:** **NEVER** call `beginTransaction()`, `commit()`, or `rollBack()` inside this class. Transactions are managed by Member 3's `ReservationService`.
+- **Rule 3:** All timestamps in `reservations` and `reservation_modifications` are UTC `DATETIME` strings (`'Y-m-d H:i:s'`).
+- **Rule 4:** Use the exact **half-open overlap rule** so adjacent bookings (`10:00–12:00` and `12:00–14:00`) do NOT collide:
+  ```sql
+  starts_at < :end_utc AND ends_at > :start_utc
+  ```
 
-3. **Standardize `AuthService` return values (non-breaking):**
-   - Keep `'error'` key in `register()` if `public/register.php` uses it, OR update `public/register.php` and `public/login.php` so all `AuthService` methods consistently return `['success' => bool, 'message' => string, 'data' => ?array]`.
-   - Double-check that `register()` ALWAYS sets `'role' => 'student'` and ignores any `role` field in `$_POST`.
-   - Double-check that `UserRepository::findById()` NEVER selects `password_hash`.
+Constructor:
+```php
+class ReservationRepository
+{
+    private PDO $pdo;
+
+    public function __construct(PDO $pdo)
+    {
+        $this->pdo = $pdo;
+    }
+}
+```
+
+Implement these exact 15 methods (Member 3's `ReservationService` depends on these exact names and signatures):
+
+1. `public function findById(int $reservationId): ?array`
+   - `SELECT` reservation joined with `rooms`, `floors`, and `users` returning:
+     `id, student_id, room_id, starts_at, ends_at, status, reviewed_by, reviewed_at, cancellation_reason, created_at, updated_at, room_name, category, capacity, floor_name, floor_number, student_name, student_email`.
+   - Return associative array or `null`.
+
+2. `public function findByIdForUpdate(int $reservationId): ?array`
+   - `SELECT id, student_id, room_id, starts_at, ends_at, status, reviewed_by, reviewed_at, cancellation_reason, created_at, updated_at FROM reservations WHERE id = :id LIMIT 1 FOR UPDATE`.
+
+3. `public function findByStudentId(int $studentId, ?string $status = null): array`
+   - `SELECT` reservations for `:student_id` (add `AND res.status = :status` only when `$status !== null && $status !== ''`), joined with `rooms` & `floors` (`room_name, category, capacity, floor_name, floor_number`), ordered by `res.starts_at DESC, res.id DESC`.
+
+4. `public function findBlockingOverlaps(int $roomId, string $startUtc, string $endUtc, array $statuses = ['pending', 'confirmed'], ?int $excludeReservationId = null): array`
+   - Return matching rows from `reservations` where `room_id = :room_id`, `status IN (...)`, `starts_at < :end_utc`, `ends_at > :start_utc`, and (if `$excludeReservationId !== null`) `id <> :exclude_id`.
+
+5. `public function findPendingModificationOverlaps(int $roomId, string $startUtc, string $endUtc, ?int $excludeModificationId = null, ?int $excludeReservationId = null): array`
+   - Return matching rows from `reservation_modifications` where `proposed_room_id = :room_id`, `status = 'pending'`, `proposed_starts_at < :end_utc`, `proposed_ends_at > :start_utc`, plus optional `id <> :exclude_mod_id` and `reservation_id <> :exclude_res_id`.
+
+6. `public function createReservation(array $data): int`
+   - Insert into `reservations (student_id, room_id, starts_at, ends_at, status)` (default status `'pending'`). Return `(int) $this->pdo->lastInsertId()`.
+
+7. `public function updateReservationStatus(int $reservationId, string $status, array $extra = []): bool`
+   - Update `status = :status` on `reservations WHERE id = :id`.
+   - Also update `reviewed_by`, `reviewed_at`, and/or `cancellation_reason` if those keys exist in `$extra`.
+
+8. `public function updateReservationSchedule(int $reservationId, int $roomId, string $startUtc, string $endUtc): bool`
+   - `UPDATE reservations SET room_id = :room_id, starts_at = :starts_at, ends_at = :ends_at WHERE id = :id`.
+
+9. `public function createModification(array $data): int`
+   - Insert into `reservation_modifications (reservation_id, proposed_room_id, proposed_starts_at, proposed_ends_at, status)` (default `'pending'`). Return `(int) $this->pdo->lastInsertId()`.
+
+10. `public function findModificationById(int $modificationId): ?array`
+    - `SELECT` modification joined with `reservations`, `users`, original `rooms`/`floors`, and proposed `rooms`/`floors`. Return row or `null`.
+
+11. `public function findModificationByIdForUpdate(int $modificationId): ?array`
+    - `SELECT id, reservation_id, proposed_room_id, proposed_starts_at, proposed_ends_at, status, requested_at, reviewed_by, reviewed_at, invalidation_reason, rejection_reason FROM reservation_modifications WHERE id = :id LIMIT 1 FOR UPDATE`.
+
+12. `public function findPendingModificationForReservation(int $reservationId): ?array`
+    - `SELECT * FROM reservation_modifications WHERE reservation_id = :reservation_id AND status = 'pending' LIMIT 1`.
+
+13. `public function findLatestModificationForReservation(int $reservationId): ?array`
+    - `SELECT` the latest modification for `:reservation_id` joined with proposed `rooms` & `floors` (`proposed_room_name`, `proposed_category`, `proposed_floor_name`, `proposed_floor_number`), ordered by `(m.status = 'pending') DESC, m.requested_at DESC, m.id DESC LIMIT 1`.
+
+14. `public function updateModificationStatus(int $modificationId, string $status, array $extra = []): bool`
+    - Update `status = :status` on `reservation_modifications WHERE id = :id`.
+    - Also update `reviewed_by`, `reviewed_at`, `rejection_reason`, and/or `invalidation_reason` if those keys exist in `$extra`.
+
+15. `public function findPendingReservations(array $filters = []): array` & `public function findPendingModifications(array $filters = []): array`
+    - Simple read-only queue queries (joined with student/room/floor names, ordered oldest `starts_at` / `requested_at` first, optional `status` filter defaulting to `'pending'`, optional `room_id` / `limit`).
 
 ### Verification Checklist
-- [ ] Register a new student → creates row in `users` with `role = 'student'` and hashed password, logs them in, redirects to `/student/dashboard.php`.
-- [ ] Register with an existing email → rejected with friendly error.
-- [ ] Submit `role=admin` in registration POST → still creates a `student`.
-- [ ] Login with wrong password → rejected with generic error (never reveals which field is wrong).
-- [ ] Login with valid student/admin credentials → regenerates session ID and redirects to the right dashboard.
-- [ ] Visit `/admin/dashboard.php` while logged out → redirects to `/login.php`.
-- [ ] Visit `/admin/dashboard.php` while logged in as a student → HTTP 403 page.
-- [ ] Update name and change password on `/profile.php` → works through `AuthService` and updates the database and session.
-- [ ] Logout → clears session and blocks access to protected pages.
+- [ ] All 15 methods exist with exact signatures and use prepared statements only.
+- [ ] No `beginTransaction`, `commit`, or `rollBack` calls inside `ReservationRepository.php`.
+- [ ] Half-open overlap query allows adjacent slots (`10:00–12:00` and `12:00–14:00` return `[]`).
+- [ ] `excludeReservationId` and `excludeModificationId` filters work properly.
+- [ ] No UTF-8 BOM and no PHP syntax errors.
+- [ ] *(After Member 3 finishes `ReservationService.php`)* Help Member 3 run the 8-point verification checklist in Section 3.
 
 ---
 
@@ -260,12 +301,13 @@ Update `floors.php`, `floor-form.php`, `rooms.php`, `room-form.php`, `facilities
 
 ---
 
-## 3. Member 3 Prompt — Reservation & Booking Engine (Core Engine)
+## 3. Member 3 Prompt — Reservation & Booking Engine (`ReservationService`)
 
 > **Agent Prompt:**
-> You are implementing **Member 3's backend tasks** for the InFocus Study Room Booking System.
+> You are implementing **Member 3's backend task** (`app/Services/ReservationService.php`) for the InFocus Study Room Booking System.
 > Read Section 0 of `docs/backend.md` first and follow every rule strictly.
 > **This is the single authoritative booking engine for the whole app.** Keep the code **clean, short, easy to understand, and bug-free** — avoid over-engineering, and put the shared slot-validation rules in one small private helper method so there is no copy-pasted logic.
+> **Workload split note:** Member 1 is building `app/Repositories/ReservationRepository.php` (Section 1) with the exact 15 methods listed there, so you only need to build `app/Services/ReservationService.php` and call those repository methods!
 
 ### Current Status in Repo
 - `app/Modules/Reservations/Views/*` — Already built! Read `booking-form-view.php`, `modification-form-view.php`, and `cancellation-confirmation-view.php` to verify exact form field names.
@@ -273,6 +315,7 @@ Update `floors.php`, `floor-form.php`, `rooms.php`, `room-form.php`, `facilities
   - `findRoomForUpdate(int $roomId): ?array` (locks room + floor and returns `'status'` and `'floor_status'`)
   - `findOperatingIntervalContaining(int $roomId, int $dayOfWeek, string $startLocal, string $endLocal): ?array`
   - `getUnavailabilityOverlaps(int $roomId, string $startUtc, string $endUtc): array`
+- `app/Repositories/ReservationRepository.php` — Built by Member 1 (see Section 1 for the exact 15 method signatures).
 - `app/Services/AdminReviewService.php` — Already built by Member 5! It calls `new ReservationService($this->pdo)` and invokes:
   - `approveReservation(int $reservationId, int $adminId)`
   - `rejectReservation(int $reservationId, int $adminId, ?string $reason = null)`
@@ -280,35 +323,11 @@ Update `floors.php`, `floor-form.php`, `rooms.php`, `room-form.php`, `facilities
   - `rejectModification(int $modificationId, int $adminId, ?string $reason = null)`
 
 ### Files You May Create
-- **CREATE:** `app/Repositories/ReservationRepository.php`
 - **CREATE:** `app/Services/ReservationService.php`
 
-*(Do NOT edit `RoomRepository.php`, `AdminReviewService.php`, or any `public/*` files.)*
+*(Do NOT edit `ReservationRepository.php`, `RoomRepository.php`, `AdminReviewService.php`, or any `public/*` files.)*
 
-### Exact Tasks to Finish
-
-#### Task 1: Create `app/Repositories/ReservationRepository.php`
-PDO prepared statements ONLY. Never start/commit/rollBack transactions inside the repository.
-Methods to implement:
-1. `findById(int $reservationId): ?array` — `SELECT` reservation joined with `rooms`, `floors`, `users` returning `id`, `student_id`, `room_id`, `starts_at`, `ends_at`, `status`, `reviewed_by`, `reviewed_at`, `cancellation_reason`, `created_at`, `updated_at`, `room_name`, `category`, `capacity`, `floor_name`, `floor_number`, `student_name`, `student_email`.
-2. `findByIdForUpdate(int $reservationId): ?array` — `SELECT * FROM reservations WHERE id = :id LIMIT 1 FOR UPDATE`.
-3. `findByStudentId(int $studentId, ?string $status = null): array` — `SELECT` reservations for `:student_id` (optional `AND res.status = :status`), joined with `rooms` & `floors` (`room_name`, `category`, `capacity`, `floor_name`, `floor_number`), ordered by `res.starts_at DESC, res.id DESC`.
-4. `findBlockingOverlaps(int $roomId, string $startUtc, string $endUtc, array $statuses = ['pending', 'confirmed'], ?int $excludeReservationId = null): array`
-   - Half-open overlap rule: `room_id = :room_id AND status IN (...) AND starts_at < :end_utc AND ends_at > :start_utc` (plus `AND id <> :exclude_id` if provided).
-5. `findPendingModificationOverlaps(int $roomId, string $startUtc, string $endUtc, ?int $excludeModificationId = null, ?int $excludeReservationId = null): array`
-   - Half-open overlap rule on `reservation_modifications`: `proposed_room_id = :room_id AND status = 'pending' AND proposed_starts_at < :end_utc AND proposed_ends_at > :start_utc` (excluding `id <> :exclude_mod_id` and/or `reservation_id <> :exclude_res_id` when provided).
-6. `createReservation(array $data): int` — Insert `student_id, room_id, starts_at, ends_at, status` (`'pending'`), return `(int) $this->pdo->lastInsertId()`.
-7. `updateReservationStatus(int $reservationId, string $status, array $extra = []): bool` — Update `status`, and optionally `reviewed_by`, `reviewed_at`, `cancellation_reason`.
-8. `updateReservationSchedule(int $reservationId, int $roomId, string $startUtc, string $endUtc): bool` — Update `room_id, starts_at, ends_at` on `reservations`.
-9. `createModification(array $data): int` — Insert `reservation_id, proposed_room_id, proposed_starts_at, proposed_ends_at, status` (`'pending'`), return `(int) $this->pdo->lastInsertId()`.
-10. `findModificationById(int $modificationId): ?array` — `SELECT` modification joined with original reservation, original room/floor, and proposed room/floor.
-11. `findModificationByIdForUpdate(int $modificationId): ?array` — `SELECT * FROM reservation_modifications WHERE id = :id LIMIT 1 FOR UPDATE`.
-12. `findPendingModificationForReservation(int $reservationId): ?array` — `SELECT * FROM reservation_modifications WHERE reservation_id = :reservation_id AND status = 'pending' LIMIT 1`.
-13. `findLatestModificationForReservation(int $reservationId): ?array` — Same as above but joined with proposed room & floor (`proposed_room_name`, `proposed_floor_name`, `proposed_category`) ordered by `(status = 'pending') DESC, requested_at DESC, id DESC LIMIT 1`.
-14. `updateModificationStatus(int $modificationId, string $status, array $extra = []): bool` — Update `status`, and optionally `reviewed_by`, `reviewed_at`, `rejection_reason`, `invalidation_reason`.
-15. `findPendingReservations(array $filters = []): array` & `findPendingModifications(array $filters = []): array`.
-
-#### Task 2: Create `app/Services/ReservationService.php`
+### Exact Task: Create `app/Services/ReservationService.php`
 **Constructor MUST work with just `new ReservationService($pdo)`** (because `AdminReviewService` calls `new ReservationService($this->pdo)`):
 ```php
 require_once __DIR__ . '/../Repositories/ReservationRepository.php';
