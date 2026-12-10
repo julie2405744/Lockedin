@@ -717,6 +717,26 @@ class RoomRepository
     }
 
     /**
+     * One closure by id, including the room name for admin messages.
+     *
+     * @return array|null
+     */
+    public function findUnavailabilityById(int $unavailabilityId): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT u.id, u.room_id, u.starts_at, u.ends_at, u.reason, u.created_by, u.created_at,
+                    r.name AS room_name
+             FROM   room_unavailability u
+             JOIN   rooms r ON r.id = u.room_id
+             WHERE  u.id = :id
+             LIMIT  1'
+        );
+        $stmt->execute([':id' => $unavailabilityId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row !== false ? $row : null;
+    }
+
+    /**
      * @param array $data Keys: room_id, starts_at, ends_at, reason, created_by
      * @return int        The new closure ID.
      * @throws PDOException when starts_at >= ends_at (DB CHECK constraint).
@@ -742,21 +762,32 @@ class RoomRepository
         array $data,
         int $adminId
     ): bool {
-        $stmt = $this->pdo->prepare(
-            'UPDATE room_unavailability
-             SET    starts_at  = :starts_at,
-                    ends_at    = :ends_at,
-                    reason     = :reason,
-                    created_by = :created_by
-             WHERE  id = :unavailability_id'
-        );
-        return $stmt->execute([
+        $set    = [
+            'starts_at  = :starts_at',
+            'ends_at    = :ends_at',
+            'reason     = :reason',
+            'created_by = :created_by',
+        ];
+        $params = [
             ':starts_at'          => $data['starts_at'],
             ':ends_at'            => $data['ends_at'],
             ':reason'             => $data['reason'],
             ':created_by'         => $adminId,
             ':unavailability_id'  => $unavailabilityId,
-        ]);
+        ];
+
+        /* Optional: move the closure to another room (RoomService validates it). */
+        if (array_key_exists('room_id', $data)) {
+            $set[] = 'room_id = :room_id';
+            $params[':room_id'] = $data['room_id'];
+        }
+
+        $stmt = $this->pdo->prepare(
+            'UPDATE room_unavailability
+             SET    ' . implode(', ', $set) . '
+             WHERE  id = :unavailability_id'
+        );
+        return $stmt->execute($params);
     }
 
     public function deleteUnavailability(int $unavailabilityId): bool

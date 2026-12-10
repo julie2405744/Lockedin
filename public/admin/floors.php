@@ -14,12 +14,13 @@ require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../app/Core/Auth.php';
 require_once __DIR__ . '/../../app/Core/Csrf.php';
 require_once __DIR__ . '/../../app/Core/helpers.php';
-require_once __DIR__ . '/../../app/Repositories/RoomRepository.php';
+require_once __DIR__ . '/../../app/Services/RoomService.php';
 
 Auth::startSession();
 Auth::requireAdmin();
 
 $currentUser = Auth::user();
+$roomService = new RoomService($pdo);
 $repo        = new RoomRepository($pdo);
 $basePath    = defined('BASE_PATH') ? BASE_PATH : '';
 $pageStyles  = '<link rel="stylesheet" href="' . esc($basePath) . '/assets/css/room-management.css">';
@@ -32,16 +33,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $id     = (int) ($_POST['floor_id'] ?? 0);
         $action = (string) ($_POST['action'] ?? '');
-        $floor  = $id > 0 ? $repo->findFloorById($id) : null;
 
-        if ($floor === null) {
-            $_SESSION['rooms_flash'] = ['type' => 'danger', 'message' => 'Floor not found — it may already have been changed by another admin.'];
-        } elseif ($action === 'deactivate') {
-            $repo->setFloorStatus($id, 'inactive');
-            $_SESSION['rooms_flash'] = ['type' => 'success', 'message' => 'Floor "' . $floor['name'] . '" deactivated. Rooms and reservation history are preserved.'];
-        } elseif ($action === 'activate') {
-            $repo->setFloorStatus($id, 'active');
-            $_SESSION['rooms_flash'] = ['type' => 'success', 'message' => 'Floor "' . $floor['name'] . '" activated.'];
+        if ($action === 'deactivate' || $action === 'activate') {
+            $result = $roomService->setFloorStatus($id, $action === 'deactivate' ? 'inactive' : 'active');
+
+            $_SESSION['rooms_flash'] = [
+                'type'    => $result['success'] ? 'success' : 'danger',
+                'message' => $result['message'],
+            ];
         } else {
             $_SESSION['rooms_flash'] = ['type' => 'danger', 'message' => 'Unknown action.'];
         }
