@@ -1,31 +1,88 @@
 ﻿<?php
 /**
  * public/student/dashboard.php
- * Student dashboard stub — to be completed by Member 4.
+ * Student dashboard — Member 4 backend.
+ *
+ * Calls ReservationService for the student's own reservations (scoped to
+ * the authenticated user — never trusts IDs from URLs/forms). Displays
+ * stats, next steps, and upcoming reservations with service-returned
+ * statuses. No SQL against reservation tables lives here.
  */
-
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../app/Core/Auth.php';
-require_once __DIR__ . '/../../app/Core/Csrf.php';
 require_once __DIR__ . '/../../app/Core/helpers.php';
+require_once __DIR__ . '/../../app/Services/ReservationService.php';
+require_once __DIR__ . '/../../app/Repositories/ReservationRepository.php';
+require_once __DIR__ . '/../../app/Repositories/RoomRepository.php';
 
 Auth::startSession();
 Auth::requireStudent();
 
-$currentUser  = Auth::user();
+$currentUser = Auth::user();
+$studentId   = (int) $currentUser['id'];
+
+$basePath = defined('BASE_PATH') ? BASE_PATH : '';
+$pageStyles = '<link rel="stylesheet" href="' . esc($basePath) . '/assets/css/student-pages.css">';
+
+$resRepo  = new ReservationRepository($pdo);
+$roomRepo = new RoomRepository($pdo);
+$service  = new ReservationService($resRepo, $roomRepo);
+
+$reservations = $service->getStudentReservations($studentId);
+
+try {
+    $nowUtc = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+} catch (\Exception $e) {
+    $nowUtc = new \DateTimeImmutable('now');
+}
+
+$upcoming = [];
+$pastCount = 0;
+$pendingCount = 0;
+
+foreach ($reservations as $reservation) {
+    $startsAt = $reservation['starts_at'] ?? '';
+    $status   = $reservation['status'] ?? '';
+    $isUpcoming = $startsAt !== '' && $startsAt > $nowUtc->format('Y-m-d H:i:s')
+        && in_array($status, ['pending', 'confirmed'], true);
+
+    if ($isUpcoming) {
+        $upcoming[] = $reservation;
+        if ($status === 'pending') {
+            $pendingCount++;
+        }
+    } else {
+        $pastCount++;
+    }
+}
+
+usort($upcoming, static fn(array $a, array $b): int =>
+    strcmp((string) $a['starts_at'], (string) $b['starts_at']));
+
+$stats = [
+    'upcoming' => count($upcoming),
+    'pending'  => $pendingCount,
+    'past'     => $pastCount,
+];
+
+$hasPendingModification = false;
+$pendingModificationReservationId = null;
+foreach ($upcoming as $reservation) {
+    if (($reservation['status'] ?? '') === 'confirmed') {
+        $mod = $service->getPendingModificationForReservation((int) $reservation['id']);
+        if ($mod !== null) {
+            $hasPendingModification = true;
+            $pendingModificationReservationId = (int) $reservation['id'];
+            break;
+        }
+    }
+}
+
 $pageTitle    = 'Dashboard';
-$pageSubtitle = 'Welcome back, ' . esc($currentUser['name']) . '.';
+$pageSubtitle = 'Welcome back, ' . esc($currentUser['name']) . '. Here is where your study space planning stands.';
 
 ob_start();
-?>
-<div class="empty-state" style="padding:var(--space-12) 0;">
-    <div class="empty-state__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h4"/></svg></div>
-    <h2 class="empty-state__title">Student dashboard</h2>
-    <p class="empty-state__description">
-        Member 4 will build this page. Check back once the student experience module is complete.
-    </p>
-    <a href="/student/rooms.php" class="btn btn--primary">Find a room</a>
-</div>
-<?php
+require __DIR__ . '/../../app/Modules/Student/Views/dashboard-view.php';
 $content = ob_get_clean();
+
 require __DIR__ . '/../../app/Views/layouts/app-layout.php';
