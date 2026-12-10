@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * app/Core/Csrf.php
  * CSRF token generation and validation — Member 1.

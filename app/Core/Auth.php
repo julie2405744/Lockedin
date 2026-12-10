@@ -95,13 +95,13 @@ class Auth
     }
 
     /**
-     * Require the user to be an admin.
-     * Redirects to /login.php if not authenticated, or 403 if not admin.
+     * Require the user to have a specific role (e.g. 'admin' or 'student').
+     * Redirects to /login.php if not authenticated, or returns 403 if role does not match.
      */
-    public static function requireAdmin(): void
+    public static function requireRole(string $role): void
     {
         self::requireLogin();
-        if (!self::isAdmin()) {
+        if ((self::user()['role'] ?? '') !== $role) {
             http_response_code(403);
             require __DIR__ . '/../../app/Views/errors/403.php';
             exit;
@@ -109,16 +109,20 @@ class Auth
     }
 
     /**
+     * Require the user to be an admin.
+     * Redirects to /login.php if not authenticated, or 403 if not admin.
+     */
+    public static function requireAdmin(): void
+    {
+        self::requireRole('admin');
+    }
+
+    /**
      * Require the user to be a student.
      */
     public static function requireStudent(): void
     {
-        self::requireLogin();
-        if (!self::isStudent()) {
-            http_response_code(403);
-            require __DIR__ . '/../../app/Views/errors/403.php';
-            exit;
-        }
+        self::requireRole('student');
     }
 
     /**

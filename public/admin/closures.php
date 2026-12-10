@@ -13,12 +13,13 @@ require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../app/Core/Auth.php';
 require_once __DIR__ . '/../../app/Core/Csrf.php';
 require_once __DIR__ . '/../../app/Core/helpers.php';
-require_once __DIR__ . '/../../app/Repositories/RoomRepository.php';
+require_once __DIR__ . '/../../app/Services/RoomService.php';
 
 Auth::startSession();
 Auth::requireAdmin();
 
 $currentUser = Auth::user();
+$roomService = new RoomService($pdo);
 $repo        = new RoomRepository($pdo);
 $basePath    = defined('BASE_PATH') ? BASE_PATH : '';
 $pageStyles  = '<link rel="stylesheet" href="' . esc($basePath) . '/assets/css/room-management.css">';
@@ -29,31 +30,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!Csrf::validate($_POST['csrf_token'] ?? '')) {
         $_SESSION['rooms_flash'] = ['type' => 'danger', 'message' => 'Your session expired. Please refresh and try again.'];
     } else {
-        $id      = (int) ($_POST['closure_id'] ?? 0);
-        $action  = (string) ($_POST['action'] ?? '');
-        $row     = null;
-
-        if ($id > 0) {
-            foreach ($repo->getAllUnavailability() as $u) {
-                if ((int) $u['id'] === $id) {
-                    $row = $u;
-                    break;
-                }
-            }
-        }
+        $id     = (int) ($_POST['closure_id'] ?? 0);
+        $action = (string) ($_POST['action'] ?? '');
 
         if ($action !== 'remove') {
             $_SESSION['rooms_flash'] = ['type' => 'danger', 'message' => 'Unknown action.'];
-        } elseif ($row === null) {
-            $_SESSION['rooms_flash'] = ['type' => 'danger', 'message' => 'Closure not found — it may already have been removed by another admin.'];
         } else {
-            try {
-                $repo->deleteUnavailability($id);
-                $_SESSION['rooms_flash'] = ['type' => 'success', 'message' => 'Closure "' . $row['reason'] . '" removed. Students can book the room during that period again.'];
-            } catch (PDOException $e) {
-                error_log('Closure delete failed: ' . $e->getMessage());
-                $_SESSION['rooms_flash'] = ['type' => 'danger', 'message' => 'The closure could not be removed. Please try again.'];
-            }
+            $result = $roomService->removeUnavailability($id, (int) $currentUser['id']);
+
+            $_SESSION['rooms_flash'] = [
+                'type'    => $result['success'] ? 'success' : 'danger',
+                'message' => $result['message'],
+            ];
         }
     }
 

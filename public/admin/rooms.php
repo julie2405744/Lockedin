@@ -14,12 +14,13 @@ require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../app/Core/Auth.php';
 require_once __DIR__ . '/../../app/Core/Csrf.php';
 require_once __DIR__ . '/../../app/Core/helpers.php';
-require_once __DIR__ . '/../../app/Repositories/RoomRepository.php';
+require_once __DIR__ . '/../../app/Services/RoomService.php';
 
 Auth::startSession();
 Auth::requireAdmin();
 
 $currentUser = Auth::user();
+$roomService = new RoomService($pdo);
 $repo        = new RoomRepository($pdo);
 $basePath    = defined('BASE_PATH') ? BASE_PATH : '';
 $pageStyles  = '<link rel="stylesheet" href="' . esc($basePath) . '/assets/css/room-management.css">';
@@ -32,16 +33,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $id     = (int) ($_POST['room_id'] ?? 0);
         $action = (string) ($_POST['action'] ?? '');
-        $room   = $id > 0 ? $repo->findRoomById($id) : null;
 
-        if ($room === null) {
-            $_SESSION['rooms_flash'] = ['type' => 'danger', 'message' => 'Room not found — it may already have been changed by another admin.'];
-        } elseif ($action === 'deactivate') {
-            $repo->setRoomStatus($id, 'inactive');
-            $_SESSION['rooms_flash'] = ['type' => 'success', 'message' => 'Room "' . $room['name'] . '" deactivated. It is hidden from the student search, and all reservation history is preserved.'];
-        } elseif ($action === 'activate') {
-            $repo->setRoomStatus($id, 'active');
-            $_SESSION['rooms_flash'] = ['type' => 'success', 'message' => 'Room "' . $room['name'] . '" activated.'];
+        if ($action === 'deactivate' || $action === 'activate') {
+            $result = $roomService->setRoomStatus($id, $action === 'deactivate' ? 'inactive' : 'active');
+
+            $_SESSION['rooms_flash'] = [
+                'type'    => $result['success'] ? 'success' : 'danger',
+                'message' => $result['message'],
+            ];
         } else {
             $_SESSION['rooms_flash'] = ['type' => 'danger', 'message' => 'Unknown action.'];
         }
