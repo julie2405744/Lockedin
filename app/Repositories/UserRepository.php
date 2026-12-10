@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * app/Repositories/UserRepository.php
  * Database access for the users table — Member 1.
