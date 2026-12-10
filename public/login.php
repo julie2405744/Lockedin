@@ -52,8 +52,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Location: ' . BASE_PATH . '/' . ($role === 'admin' ? 'admin' : 'student') . '/dashboard.php');
                 exit;
             } else {
-                // Safe message — never reveal which field is wrong
-                $errors[] = 'Incorrect email or password. Please try again.';
+                // Safe message from AuthService — never reveal which field is wrong
+                $errors[] = $result['message'];
             }
         }
     }

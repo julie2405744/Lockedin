@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * public/profile.php
  * Basic profile page — Member 1.
@@ -29,59 +29,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $name = trim($_POST['name'] ?? '');
             $old  = ['name' => $name];
 
-            if ($name === '') {
-                $errors['name'] = 'Name is required.';
-            } elseif (mb_strlen($name) > 120) {
-                $errors['name'] = 'Name must be 120 characters or fewer.';
+            $result = $authService->updateName(Auth::id(), $name);
+
+            if ($result['success']) {
+                $currentUser = Auth::user();
+                $old         = ['name' => $currentUser['name']];
+                $success     = $result['message'];
             } else {
-                // Direct repo update for name — no sensitive logic
-                require_once __DIR__ . '/../app/Repositories/UserRepository.php';
-                $repo = new UserRepository($pdo);
-                if ($repo->updateName(Auth::id(), $name)) {
-                    // Refresh session
-                    Auth::setUser(array_merge($currentUser, ['name' => $name]));
-                    $currentUser = Auth::user();
-                    $old         = ['name' => $name];
-                    $success     = 'Your name has been updated.';
-                } else {
-                    $errors['general'] = 'Update failed. Please try again.';
-                }
+                $errors = $result['data']['errors'] ?? ['general' => $result['message']];
             }
 
         } elseif ($action === 'change_password') {
-            $current  = $_POST['current_password']  ?? '';
-            $new      = $_POST['new_password']       ?? '';
-            $confirm  = $_POST['confirm_password']   ?? '';
+            $current = $_POST['current_password'] ?? '';
+            $new     = $_POST['new_password']     ?? '';
+            $confirm = $_POST['confirm_password'] ?? '';
 
-            if ($current === '') {
-                $errors['current_password'] = 'Current password is required.';
-            }
-            if ($new === '') {
-                $errors['new_password'] = 'New password is required.';
-            } elseif (strlen($new) < 8) {
-                $errors['new_password'] = 'Password must be at least 8 characters.';
-            }
-            if ($confirm === '') {
-                $errors['confirm_password'] = 'Please confirm your new password.';
-            } elseif ($new !== $confirm) {
-                $errors['confirm_password'] = 'Passwords do not match.';
-            }
+            $result = $authService->changePassword(
+                Auth::id(),
+                $currentUser['email'],
+                $current,
+                $new,
+                $confirm
+            );
 
-            if (empty($errors)) {
-                require_once __DIR__ . '/../app/Repositories/UserRepository.php';
-                $repo = new UserRepository($pdo);
-                $user = $repo->findByEmail($currentUser['email']);
-
-                if (!$user || !password_verify($current, $user['password_hash'])) {
-                    $errors['current_password'] = 'Current password is incorrect.';
-                } else {
-                    $hash = password_hash($new, PASSWORD_BCRYPT);
-                    if ($repo->updatePassword(Auth::id(), $hash)) {
-                        $success = 'Your password has been changed.';
-                    } else {
-                        $errors['general'] = 'Password update failed. Please try again.';
-                    }
-                }
+            if ($result['success']) {
+                $success = $result['message'];
+            } else {
+                $errors = $result['data']['errors'] ?? ['general' => $result['message']];
             }
         }
     }

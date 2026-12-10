@@ -71,12 +71,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Location: ' . BASE_PATH . '/student/dashboard.php');
                 exit;
             } else {
-                // Map service-level errors back to fields
-                if ($result['error'] === 'email_taken') {
-                    $errors['email'] = 'This email address is already registered. Try signing in instead.';
-                } else {
-                    $errors['general'] = 'Registration could not be completed. Please try again.';
-                }
+                $field = $result['data']['field'] ?? 'general';
+                $errors[$field] = $result['message'];
             }
         }
     }
