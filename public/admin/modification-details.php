@@ -57,11 +57,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ? $reviewService->approveModification($modificationId, $adminId)
             : $reviewService->rejectModification($modificationId, $adminId, $reason);
 
+        $isInvalidated = !$result['success']
+            && (($result['data']['status'] ?? '') === 'invalidated');
+
+        if ($result['success']) {
+            $flashType  = 'success';
+            $flashTitle = $decision === 'approve' ? 'Modification approved' : 'Modification rejected';
+        } elseif ($isInvalidated) {
+            $flashType  = 'warning';
+            $flashTitle = 'Modification no longer available';
+        } else {
+            $flashType  = 'danger';
+            $flashTitle = 'The request was not changed';
+        }
+
         $_SESSION['admin_flash'] = [
-            'type'    => $result['success'] ? 'success' : 'danger',
-            'title'   => $result['success']
-                ? ($decision === 'approve' ? 'Modification approved' : 'Modification rejected')
-                : 'The request was not changed',
+            'type'    => $flashType,
+            'title'   => $flashTitle,
             'message' => $result['message'],
         ];
     }
@@ -85,6 +97,7 @@ if ($details === null || empty($details['success'])) {
 }
 
 $modification = $details['data']['modification'] ?? [];
+$reviewEngine = $reviewService->reviewEngineAvailable();
 
 $flash = $_SESSION['admin_flash'] ?? null;
 unset($_SESSION['admin_flash']);

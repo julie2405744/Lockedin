@@ -19,6 +19,11 @@
  * even during the integration window.
  */
 
+$reservationServicePath = __DIR__ . '/ReservationService.php';
+if (!class_exists('ReservationService') && is_file($reservationServicePath)) {
+    require_once $reservationServicePath;
+}
+
 class AdminReviewService
 {
     private AdminReviewRepository $repo;
@@ -287,7 +292,7 @@ class AdminReviewService
         return [
             'success' => $success,
             'message' => $message,
-            'data'    => is_array($data) ? $data + $result : $result,
+            'data'    => is_array($data) ? $data + $result : ($result !== [] ? $result : null),
         ];
     }
 }
