@@ -1,15 +1,10 @@
 ﻿<?php
 /**
  * public/student/dashboard.php
- * Student dashboard — Member 4 (frontend F4).
+ * Student dashboard — Member 4.
  *
- * FRONTEND-BUILD MODE:
- * Statistics and the upcoming list are derived from the shared sample
- * dataset while Member 3's ReservationService is not integrated yet.
- * No database access and no booking rules live here.
- *
- * Future integration point:
- *   $reservations = (new ReservationService(...))->getStudentReservations(Auth::id());
+ * Every reservation row comes from ReservationService; no sample data,
+ * no SQL, and no booking rules live in this file.
  */
 
 require_once __DIR__ . '/../../config/database.php';
@@ -17,28 +12,31 @@ require_once __DIR__ . '/../../app/Core/Auth.php';
 require_once __DIR__ . '/../../app/Core/Csrf.php';
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Modules/Reservations/Views/_reservation-helpers.php';
+require_once __DIR__ . '/../../app/Services/ReservationService.php';
 
 Auth::startSession();
 Auth::requireStudent();
 
-$basePath = defined('BASE_PATH') ? BASE_PATH : '';
-$pageStyles = '<link rel="stylesheet" href="' . esc($basePath) . '/assets/css/student-pages.css">';
+$currentUser   = Auth::user();
+$basePath      = defined('BASE_PATH') ? BASE_PATH : '';
+$pageStyles    = '<link rel="stylesheet" href="' . esc($basePath) . '/assets/css/student-pages.css">';
 
-$currentUser = Auth::user();
-$sample      = require __DIR__ . '/../../app/Modules/Student/_sample-data.php';
-
-/* ── Segment the sample reservations (compiled lines replace this) ── */
 try {
     $nowUtc = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
 } catch (Exception $e) {
     $nowUtc = date('Y-m-d H:i:s');
 }
 
-$upcoming = [];
-$pastCount = 0;
-$pendingCount = 0;
+$reservationService = new ReservationService($pdo);
+$allReservations    = $reservationService->getStudentReservations(Auth::id());
 
-foreach ($sample['reservations'] as $reservation) {
+/* ── Segment the real reservations ────────────────────────────── */
+$upcoming             = [];
+$pendingCount         = 0;
+$pastCount            = 0;
+$hasPendingModification = false;
+
+foreach ($allReservations as $reservation) {
     $isUpcoming = ($reservation['starts_at'] ?? '') > $nowUtc
         && in_array($reservation['status'] ?? '', ['pending', 'confirmed'], true);
 
@@ -50,13 +48,14 @@ foreach ($sample['reservations'] as $reservation) {
     } else {
         $pastCount++;
     }
+
+    if (!empty($reservation['pending_modification'])) {
+        $hasPendingModification = true;
+    }
 }
 
-// Order upcoming by — not booked yet — chronological closest first.
+// Order upcoming by chronological closest first.
 usort($upcoming, static fn(array $a, array $b): int => strcmp((string) $a['starts_at'], (string) $b['starts_at']));
-
-$modification             = $sample['modification'] ?? null;
-$hasPendingModification   = is_array($modification) && ($modification['status'] ?? '') === 'pending';
 
 $stats = [
     'upcoming' => count($upcoming),

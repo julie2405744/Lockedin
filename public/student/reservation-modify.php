@@ -1,12 +1,11 @@
 <?php
 /**
  * public/student/reservation-modify.php
- * Modification request form — Member 4 (frontend F4).
+ * Modification request form — Member 4.
  *
- * Wraps Member 3's modification-form-view.php. During frontend build,
- * POSTs receive a clear preview notice; the real engine calls
+ * Wraps Member 3's modification-form-view.php. POST calls
  * ReservationService::requestModification() and shows its validation or
- * conflict answer while preserving the safe values the student typed.
+ * conflict answer while preserving the values the student typed.
  */
 
 require_once __DIR__ . '/../../config/database.php';
@@ -14,6 +13,8 @@ require_once __DIR__ . '/../../app/Core/Auth.php';
 require_once __DIR__ . '/../../app/Core/Csrf.php';
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Modules/Reservations/Views/_reservation-helpers.php';
+require_once __DIR__ . '/../../app/Services/RoomService.php';
+require_once __DIR__ . '/../../app/Services/ReservationService.php';
 
 Auth::startSession();
 Auth::requireStudent();
@@ -24,17 +25,12 @@ $pageStyles = '<link rel="stylesheet" href="' . esc($basePath) . '/assets/css/st
             . '<link rel="stylesheet" href="' . esc($basePath) . '/assets/css/reservation-forms.css">';
 $pageScripts = '<script src="' . esc($basePath) . '/assets/js/reservation-forms.js" defer></script>';
 
-$sample = require __DIR__ . '/../../app/Modules/Student/_sample-data.php';
+$roomService        = new RoomService($pdo);
+$reservationService = new ReservationService($pdo);
 
 $detailsId = isset($_GET['id']) && ctype_digit((string) $_GET['id']) ? (int) $_GET['id'] : 0;
 
-$reservation = null;
-foreach ($sample['reservations'] as $row) {
-    if ((int) $row['id'] === $detailsId) {
-        $reservation = $row;
-        break;
-    }
-}
+$reservation = $reservationService->getReservationDetails($detailsId, Auth::id(), 'student');
 
 if ($reservation === null) {
     $pageTitle    = 'Reservation not found';
@@ -63,14 +59,10 @@ try {
     $nowUtc = date('Y-m-d H:i:s');
 }
 
-$canRequestModification = $reservation['status'] === 'confirmed' && $reservation['starts_at'] > $nowUtc;
+$canRequestModification = ($reservation['status'] ?? '') === 'confirmed' && $reservation['starts_at'] > $nowUtc;
 
-$modification = is_array($sample['modification'] ?? null)
-    && (int) ($sample['modification']['reservation_id'] ?? 0) === $detailsId
-    ? $sample['modification']
-    : null;
-
-$hasPending = is_array($modification) && ($modification['status'] ?? '') === 'pending';
+$modification = $reservation['modification'] ?? null;
+$hasPending   = is_array($modification) && ($modification['status'] ?? '') === 'pending';
 
 if (!$canRequestModification) {
     $pageTitle    = 'Request a change';
@@ -96,18 +88,9 @@ if (!$canRequestModification) {
 }
 
 /* Room options for the "propose a different room" picklist */
-$rooms = [];
-foreach ($sample['rooms'] as $room) {
-    $rooms[] = [
-        'id'         => $room['id'],
-        'name'       => $room['name'],
-        'floor_name' => $room['floor_name'],
-        'capacity'   => $room['capacity'],
-        'category'   => $room['category'],
-    ];
-}
+$rooms = $roomService->getActiveRooms();
 
-/* ── POST → preview-safe notice with safe repopulation ─────────── */
+/* ── POST → submit a real modification request ──────────────────── */
 $feedback = null;
 $old      = [];
 $errors   = [];
@@ -132,12 +115,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'message' => 'Only one pending change per reservation is allowed. Wait for the review of your existing request.',
         ];
     } else {
+        $result = $reservationService->requestModification($detailsId, Auth::id(), $_POST);
+        if ($result['success'] === true) {
+            $_SESSION['student_flash'] = [
+                'type'    => 'success',
+                'title'   => 'Change request submitted',
+                'message' => $result['message'],
+            ];
+            header('Location: ' . $basePath . '/student/reservation-details.php?id=' . $detailsId);
+            exit;
+        }
         $feedback = [
-            'type'    => 'info',
-            'title'   => 'Frontend build only — nothing was submitted',
-            'message' => 'Once the reservation engine is integrated, this form calls '
-                . 'ReservationService::requestModification() which validates the proposed '
-                . 'interval the same way as a new booking. Nothing was submitted now.',
+            'type'    => 'danger',
+            'title'   => 'Could not submit change request',
+            'message' => $result['message'],
         ];
     }
 }
@@ -152,7 +143,7 @@ try {
 }
 
 // Member 3's form component shows its "one change already open" alert when
-// $hasPendingModification is true (real engine: query for status = pending).
+// $hasPendingModification is true.
 $hasPendingModification = $hasPending;
 $pendingModificationUrl = $hasPending
     ? $basePath . '/student/reservation-details.php?id=' . $detailsId

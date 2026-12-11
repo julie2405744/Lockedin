@@ -1,17 +1,11 @@
 <?php
 /**
  * public/student/reservations.php
- * "My Reservations" history — Member 4 (frontend F4).
+ * "My Reservations" history — Member 4.
  *
- * FRONTEND-BUILD MODE:
- * Rows come from the shared sample dataset and are always the current
- * student's own (the real engine scopes rows by the session user — a URL
- * or form student id is never trusted). No database access and no
- * reservation rules live here.
- *
- * Future integration point:
- *   $reservations = (new ReservationService(...))->getStudentReservations(Auth::id(), $filters);
- * Statuses come from the actual database rows.
+ * Rows come from ReservationService::getStudentReservations() and are
+ * scoped to the session student. No sample data, no SQL, and no
+ * reservation rules live in this file.
  */
 
 require_once __DIR__ . '/../../config/database.php';
@@ -19,6 +13,7 @@ require_once __DIR__ . '/../../app/Core/Auth.php';
 require_once __DIR__ . '/../../app/Core/Csrf.php';
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Modules/Reservations/Views/_reservation-helpers.php';
+require_once __DIR__ . '/../../app/Services/ReservationService.php';
 
 Auth::startSession();
 Auth::requireStudent();
@@ -27,8 +22,13 @@ $currentUser = Auth::user();
 $basePath = defined('BASE_PATH') ? BASE_PATH : '';
 $pageStyles = '<link rel="stylesheet" href="' . esc($basePath) . '/assets/css/student-pages.css">';
 
-$sample = require __DIR__ . '/../../app/Modules/Student/_sample-data.php';
-$all    = $sample['reservations'];
+try {
+    $nowUtc = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+} catch (Exception $e) {
+    $nowUtc = date('Y-m-d H:i:s');
+}
+
+$reservationService = new ReservationService($pdo);
 
 /* ── Status filter + counts (GET `status`, agreed values only) ──── */
 $statuses     = ['pending', 'confirmed', 'rejected', 'cancelled'];
@@ -36,15 +36,12 @@ $statusFilter = isset($_GET['status']) && in_array($_GET['status'], $statuses, t
     ? (string) $_GET['status']
     : '';
 
+/* ── Real reservations, scoped to the session student ───────────── */
+$all = $reservationService->getStudentReservations(Auth::id());
+
 $statusCounts = [];
 foreach ($all as $row) {
     $statusCounts[$row['status']] = ($statusCounts[$row['status']] ?? 0) + 1;
-}
-
-try {
-    $nowUtc = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
-} catch (Exception $e) {
-    $nowUtc = date('Y-m-d H:i:s');
 }
 
 $reservations = [];
@@ -59,20 +56,19 @@ foreach ($all as $row) {
 usort($reservations, static fn(array $a, array $b): int => strcmp((string) $b['starts_at'], (string) $a['starts_at']));
 
 /* ── Which actions are potentially applicable per row? ──────────
-   Sample-mode heuristics; the real enforcer is ReservationService:
-     cancel  → pending/confirmed and starts at least 2h ahead
-     modify  → confirmed only, starts at least 2h ahead, and no
+   Display hints only; the real enforcer is ReservationService on POST:
+     cancel  → pending/confirmed and starts at least 2 hours ahead
+     modify  → confirmed only, starts at least 2 hours ahead, and no
                existing pending modification                */
 foreach ($reservations as &$row) {
     $isFuture = ($row['starts_at'] ?? '') > $nowUtc;
     $rowActions = ['canCancel' => false, 'canModify' => false];
-    if ($isFuture && in_array($row['status'], ['pending', 'confirmed'], true)) {
+    if ($isFuture && in_array($row['status'] ?? '', ['pending', 'confirmed'], true)) {
         $rowActions['canCancel'] = true;
     }
-    if ($isFuture && $row['status'] === 'confirmed') {
-        $pendingForReservation = $sample['modification']['status'] === 'pending'
-            && (int) $sample['modification']['reservation_id'] === (int) $row['id'];
-        $rowActions['canModify'] = !$pendingForReservation;
+    if ($isFuture && ($row['status'] ?? '') === 'confirmed'
+        && empty($row['pending_modification'])) {
+        $rowActions['canModify'] = true;
     }
     $row['_actions'] = $rowActions;
 }

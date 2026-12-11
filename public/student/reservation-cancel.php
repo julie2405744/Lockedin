@@ -1,13 +1,11 @@
 <?php
 /**
  * public/student/reservation-cancel.php
- * Cancellation confirmation — Member 4 (frontend F4).
+ * Cancellation confirmation — Member 4.
  *
- * Wraps Member 3's cancellation-confirmation-view.php. In the real engine
- * the POST handler calls ReservationService::cancelReservation() and shows
- * its returned message. During frontend build, POSTs receive a clear
- * preview notice — nothing is changed, and no cancellation rules are
- * evaluated here.
+ * Wraps Member 3's cancellation-confirmation-view.php. POST calls
+ * ReservationService::cancelReservation() and shows its returned
+ * message. No SQL and no cutoff rules are evaluated here.
  */
 
 require_once __DIR__ . '/../../config/database.php';
@@ -15,6 +13,7 @@ require_once __DIR__ . '/../../app/Core/Auth.php';
 require_once __DIR__ . '/../../app/Core/Csrf.php';
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Modules/Reservations/Views/_reservation-helpers.php';
+require_once __DIR__ . '/../../app/Services/ReservationService.php';
 
 Auth::startSession();
 Auth::requireStudent();
@@ -24,17 +23,11 @@ $basePath = defined('BASE_PATH') ? BASE_PATH : '';
 $pageStyles = '<link rel="stylesheet" href="' . esc($basePath) . '/assets/css/student-pages.css">'
             . '<link rel="stylesheet" href="' . esc($basePath) . '/assets/css/reservation-forms.css">';
 
-$sample = require __DIR__ . '/../../app/Modules/Student/_sample-data.php';
+$reservationService = new ReservationService($pdo);
 
 $detailsId = isset($_GET['id']) && ctype_digit((string) $_GET['id']) ? (int) $_GET['id'] : 0;
 
-$reservation = null;
-foreach ($sample['reservations'] as $row) {
-    if ((int) $row['id'] === $detailsId) {
-        $reservation = $row;
-        break;
-    }
-}
+$reservation = $reservationService->getReservationDetails($detailsId, Auth::id(), 'student');
 
 if ($reservation === null) {
     $pageTitle    = 'Reservation not found';
@@ -66,24 +59,39 @@ $canCancel     = in_array($reservation['status'], ['pending', 'confirmed'], true
               && $reservation['starts_at'] > $nowUtc;
 $blockedReason = !$canCancel ? 'This reservation can no longer be cancelled. Cancellation is possible until two hours before the start, and rejected or cancelled bookings are final.' : null;
 
-/* ── POST → preview-safe notice ────────────────────────────────── */
+/* ── POST → cancel for real ─────────────────────────────────────── */
 $feedback = null;
 $old      = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $old['reason'] = (string) ($_POST['reason'] ?? '');
-    $feedback = Csrf::validate($_POST['csrf_token'] ?? '')
-        ? [
-            'type'    => 'info',
-            'title'   => 'Frontend build only — nothing was cancelled',
-            'message' => 'Once the reservation engine is integrated, this confirmation submits to '
-                . 'ReservationService::cancelReservation() and the room is released for other students. '
-                . 'A cancellation inside its two-hour cutoff would be refused with the service reason.',
-        ]
-        : [
+
+    if (!Csrf::validate($_POST['csrf_token'] ?? '')) {
+        $feedback = [
             'type'    => 'warning',
             'title'   => 'Session expired',
             'message' => 'Your form session expired. Refresh the page and try again.',
         ];
+    } else {
+        $result = $reservationService->cancelReservation(
+            $detailsId,
+            Auth::id(),
+            trim((string) ($_POST['reason'] ?? '')) ?: null
+        );
+        if ($result['success'] === true) {
+            $_SESSION['student_flash'] = [
+                'type'    => 'success',
+                'title'   => 'Reservation cancelled',
+                'message' => $result['message'],
+            ];
+            header('Location: ' . $basePath . '/student/reservation-details.php?id=' . $detailsId);
+            exit;
+        }
+        $feedback = [
+            'type'    => 'danger',
+            'title'   => 'Could not cancel reservation',
+            'message' => $result['message'],
+        ];
+    }
 }
 
 $pageTitle    = 'Cancel reservation #' . $detailsId;
