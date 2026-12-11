@@ -1,19 +1,11 @@
 <?php
 /**
  * public/student/room-details.php
- * Room details + booking controls — Member 4 (frontend F4).
+ * Room details + booking controls — Member 4.
  *
- * FRONTEND-BUILD MODE:
- * Room information comes from the shared sample dataset. The booking form
- * is Member 3's shared component (app/Modules/Reservations/Views/
- * booking-form-view.php); POSTs are accepted and safely rejected with a
- * clear preview notice, because ReservationService (Member 3) is not
- * integrated yet. No database access, no booking rules here.
- *
- * Future integration point:
- *   $room = (new RoomService($pdo, $roomRepo))->getRoomDetails($roomId);
- *   on POST: $result = (new ReservationService(...))->createReservation(Auth::id(), $_POST);
- *   and $feedback/errors/min-max follow the returned result.
+ * Room information comes from RoomService::getRoomDetails() and booking
+ * requests go through ReservationService::createReservation(). No
+ * sample data, no SQL, and no booking rules live in this file.
  */
 
 require_once __DIR__ . '/../../config/database.php';
@@ -21,6 +13,8 @@ require_once __DIR__ . '/../../app/Core/Auth.php';
 require_once __DIR__ . '/../../app/Core/Csrf.php';
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Modules/Reservations/Views/_reservation-helpers.php';
+require_once __DIR__ . '/../../app/Services/RoomService.php';
+require_once __DIR__ . '/../../app/Services/ReservationService.php';
 
 Auth::startSession();
 Auth::requireStudent();
@@ -31,11 +25,12 @@ $pageStyles  = '<link rel="stylesheet" href="' . esc($basePath) . '/assets/css/s
              . '<link rel="stylesheet" href="' . esc($basePath) . '/assets/css/reservation-forms.css">';
 $pageScripts = '<script src="' . esc($basePath) . '/assets/js/reservation-forms.js" defer></script>';
 
-$sample = require __DIR__ . '/../../app/Modules/Student/_sample-data.php';
+$roomService = new RoomService($pdo);
+$reservationService = new ReservationService($pdo);
 
 /* ── Resolve the room ──────────────────────────────────────────── */
 $roomId = isset($_GET['id']) && ctype_digit((string) $_GET['id']) ? (int) $_GET['id'] : 0;
-$room   = studentSampleRoomById($sample['rooms'], $roomId);
+$room   = $roomService->getRoomDetails($roomId);
 
 if ($room === null) {
     $pageTitle    = 'Room not found';
@@ -68,7 +63,7 @@ try {
     $maxDateTime = null;
 }
 
-/* ── POST: preview-safe rejection (service not integrated yet) ── */
+/* ── POST: create a real pending reservation ────────────────────── */
 $feedback = null;
 $old      = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -77,19 +72,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'ends_at'   => (string) ($_POST['ends_at'] ?? ''),
     ];
 
-    $feedback = Csrf::validate($_POST['csrf_token'] ?? '')
-        ? [
-            'type'    => 'info',
-            'title'   => 'Frontend build only — nothing was submitted',
-            'message' => 'This page is being built before the reservation engine is ready. '
-                . 'Once ReservationService is integrated, this form will create a real '
-                . 'pending reservation for an administrator to review. Nothing was created now.',
-        ]
-        : [
+    if (!Csrf::validate($_POST['csrf_token'] ?? '')) {
+        $feedback = [
             'type'    => 'warning',
             'title'   => 'Session expired',
             'message' => 'Your form session expired. Refresh the page and try again.',
         ];
+    } else {
+        $result = $reservationService->createReservation(Auth::id(), $_POST);
+        if ($result['success'] === true) {
+            $_SESSION['student_flash'] = [
+                'type'    => 'success',
+                'title'   => 'Reservation requested',
+                'message' => $result['message'],
+            ];
+            header('Location: ' . $basePath . '/student/reservation-details.php?id=' . (int) $result['data']['id']);
+            exit;
+        }
+        $feedback = [
+            'type'    => 'danger',
+            'title'   => 'Could not create reservation',
+            'message' => $result['message'],
+        ];
+    }
 }
 
 /* ── Render ─────────────────────────────────────────────────────── */
@@ -102,23 +107,14 @@ ob_start();
 require __DIR__ . '/../../app/Modules/Student/Views/room-details-view.php';
 
 // Booking controls — shared component from Member 3 (fixed-room variant).
-$roomForBooking = [
-    'id'         => $room['id'],
-    'name'       => $room['name'],
-    'category'   => $room['category'],
-    'floor_name' => $room['floor_name'],
-    'capacity'   => $room['capacity'],
-    'facilities' => $room['facilities'],
-    'status'     => 'active',
-];
 bookingFormForRoomDetails(
-    $basePath, $roomForBooking, $old, $feedback, $minDateTime, $maxDateTime
+    $basePath, $room, $old, $feedback, $minDateTime, $maxDateTime
 );
 
 $content = ob_get_clean();
 require __DIR__ . '/../../app/Views/layouts/app-layout.php';
 
-/* ═══ sample-mode helper: shared form with page-local defaults ═══ */
+/* ═══ shared form component for this page ═══ */
 function bookingFormForRoomDetails(
     string $basePath,
     array $room,

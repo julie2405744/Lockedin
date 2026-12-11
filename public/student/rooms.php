@@ -1,17 +1,11 @@
 <?php
 /**
  * public/student/rooms.php
- * "Find a Study Room" — room discovery — Member 4 (frontend F4).
+ * "Find a Study Room" — room discovery — Member 4.
  *
- * FRONTEND-BUILD MODE:
- * The page currently filters the shared sample dataset
- * (app/Modules/Student/_sample-data.php) so the student experience can be
- * built and reviewed before the backend services land. It performs NO
- * database queries and contains NO booking rules.
- *
- * Future integration point (agreed contract):
- *   $rooms = (new RoomService($pdo, $roomRepo))->searchAvailableRooms($filters);
- * Everything below the filter collection stays unchanged.
+ * Rooms come from RoomService::searchAvailableRooms() and the facility
+ * catalog from RoomService::getAllFacilities(). No sample data, no SQL,
+ * and no availability rules live in this file.
  */
 
 require_once __DIR__ . '/../../config/database.php';
@@ -27,9 +21,9 @@ $basePath = defined('BASE_PATH') ? BASE_PATH : '';
 $pageStyles  = '<link rel="stylesheet" href="' . esc($basePath) . '/assets/css/student-pages.css">';
 $pageScripts = '<script src="' . esc($basePath) . '/assets/js/room-filters.js" defer></script>';
 
-$sample = require __DIR__ . '/../../app/Modules/Student/_sample-data.php';
-$allRooms = $sample['rooms'];
-$totalCount = count($allRooms);
+require_once __DIR__ . '/../../app/Services/RoomService.php';
+
+$roomService = new RoomService($pdo);
 
 /* ── Read filters (GET) ─────────────────────────────────────────── */
 $filters = [
@@ -50,82 +44,10 @@ if (!in_array($filters['category'], ['individual_study', 'group_study', 'lounge'
 
 $minCapacity = ctype_digit($filters['min_capacity']) ? (int) $filters['min_capacity'] : 0;
 
-/* ── Facility catalog with stable ids (sample-mode stand-in) ───── */
-$facilityCatalog = [];
-foreach ($allRooms as $room) {
-    foreach ($room['facilities'] as $facilityName) {
-        if (!isset($facilityCatalog[$facilityName])) {
-            $facilityCatalog[$facilityName] = count($facilityCatalog) + 1;
-        }
-    }
-}
-$facilities = [];
-foreach ($facilityCatalog as $name => $id) {
-    $facilities[] = ['id' => $id, 'name' => $name];
-}
-$selectedFacilityIds = $filters['facilities'];
-
-/* ── Simulated availability bookkeeping (sample-mode only) ─────── */
-// A couple of demo "already booked / closed" slots so the availability
-// chip is exercised in the UI. The real engine replaces this entirely.
-$simulatedBusy = [
-    4 => ['2026-11-02', '2026-11-04'], // Group Pod 2B busy on these dates
-    7 => ['2026-11-03'],
-];
-
-$timePresented = hasTimeWindowValid($filters['date'], $filters['start_time'], $filters['end_time']);
-
-$criteria = ['category' => $filters['category'], 'min_capacity' => $minCapacity, 'facility_ids' => $selectedFacilityIds];
-
-$rooms = [];
-foreach ($allRooms as $room) {
-    if ($criteria['category'] !== ''
-        && $room['category'] !== $criteria['category']) {
-        continue;
-    }
-    if ($criteria['min_capacity'] > 0 && (int) $room['capacity'] < $criteria['min_capacity']) {
-        continue;
-    }
-    if ($criteria['facility_ids']) {
-        $roomFacilityIds = [];
-        foreach ($room['facilities'] as $facilityName) {
-            $roomFacilityIds[] = $facilityCatalog[$facilityName];
-        }
-        if (count(array_intersect($criteria['facility_ids'], $roomFacilityIds))
-                !== count($criteria['facility_ids'])) {
-            continue;
-        }
-    }
-
-    if ($timePresented) {
-        // Whole window must fit inside one operating interval on that weekday.
-        $weekday = (int) DateTimeImmutable::createFromFormat('Y-m-d', $filters['date'], new DateTimeZone('Africa/Cairo'))->format('w');
-        $fitsHours = false;
-        foreach ($room['hours'] as $interval) {
-            if ((int) $interval['day_of_week'] === $weekday
-                && $interval['opens_at'] <= $filters['start_time']
-                && $interval['closes_at'] >= $filters['end_time']) {
-                $fitsHours = true;
-                break;
-            }
-        }
-        if (!$fitsHours) {
-            continue;
-        }
-        // Simulated: room already busy on that date?
-        $busy = in_array($filters['date'], $simulatedBusy[(int) $room['id']] ?? [], true);
-        $room['availability_summary'] = $busy
-            ? 'Busy at your selected time'
-            : 'Available for your selected time';
-    }
-
-    // Show static summaries only while no time window searched.
-    if (!$timePresented && $room['availability_summary'] !== null) {
-        $room['availability_summary'] = null;
-    }
-
-    $rooms[] = $room;
-}
+/* ── Real rooms + facility catalog from RoomService ─────────────── */
+$rooms      = $roomService->searchAvailableRooms($filters);
+$facilities = $roomService->getAllFacilities();
+$totalCount = count($roomService->getActiveRooms());
 
 /* ── Active filter chips with remove-one links ──────────────────── */
 $chipBase = array_filter([
@@ -176,8 +98,15 @@ if (isset($chipBase['min_capacity'])) {
         'removeUrl' => $buildRemoveUrl('min_capacity'),
     ];
 }
-foreach ($selectedFacilityIds as $facilityId) {
-    $remove = array_values(array_diff($selectedFacilityIds, [$facilityId]));
+foreach ($filters['facilities'] as $facilityId) {
+    $facilityName = '';
+    foreach ($facilities as $facility) {
+        if ((int) $facility['id'] === $facilityId) {
+            $facilityName = (string) $facility['name'];
+            break;
+        }
+    }
+    $remove = array_values(array_diff($filters['facilities'], [$facilityId]));
     $query = array_filter([
         'date'         => $chipBase['date'] ?? '',
         'start_time'   => $chipBase['start_time'] ?? '',
@@ -187,8 +116,7 @@ foreach ($selectedFacilityIds as $facilityId) {
         'facilities'   => $remove,
     ], static fn($v) => $v !== '' && $v !== []);
     $activeFilters[] = [
-        'label' => 'Facility: '
-            . (array_search((string) $facilityId, array_map('strval', $facilityCatalog), true) ?: ''),
+        'label' => 'Facility: ' . $facilityName,
         'removeUrl' => $basePath . '/student/rooms.php' . ($query ? '?' . http_build_query($query) : ''),
     ];
 }
@@ -203,21 +131,3 @@ require __DIR__ . '/../../app/Modules/Student/Views/room-list-view.php';
 $content = ob_get_clean();
 
 require __DIR__ . '/../../app/Views/layouts/app-layout.php';
-
-/* ═══════════ these are ONLY sample-mode helpers ═════════════════ */
-
-function hasTimeWindowValid(string $date, string $start, string $end): bool
-{
-    if ($start === '' || $end === '' || $start >= $end) {
-        return false;
-    }
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-        return false;
-    }
-    try {
-        new DateTimeImmutable($date, new DateTimeZone('Africa/Cairo'));
-    } catch (Exception $e) {
-        return false;
-    }
-    return true;
-}
