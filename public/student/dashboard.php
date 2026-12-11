@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * public/student/dashboard.php
  * Student dashboard — Member 4.

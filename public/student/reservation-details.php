@@ -13,7 +13,6 @@ require_once __DIR__ . '/../../app/Core/Auth.php';
 require_once __DIR__ . '/../../app/Core/Csrf.php';
 require_once __DIR__ . '/../../app/Core/helpers.php';
 require_once __DIR__ . '/../../app/Modules/Reservations/Views/_reservation-helpers.php';
-require_once __DIR__ . '/../../app/Modules/Reservations/Views/reservation-feedback-view.php';
 require_once __DIR__ . '/../../app/Services/ReservationService.php';
 
 Auth::startSession();

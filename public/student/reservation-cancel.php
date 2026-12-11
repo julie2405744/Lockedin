@@ -95,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $pageTitle    = 'Cancel reservation #' . $detailsId;
-$pageSubtitle = 'Reveals the deliberate second step before any cancellation.';
+$pageSubtitle = 'Review your reservation details before confirming cancellation.';
 
 ob_start();
 require __DIR__ . '/../../app/Modules/Reservations/Views/cancellation-confirmation-view.php';

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * public/admin/dashboard.php
  * Admin dashboard — Member 5.

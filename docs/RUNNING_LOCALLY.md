@@ -38,15 +38,13 @@ If either service will not start, its usual ports may already be in use. Stop th
 3. Select this project file:
 
    ```text
-   C:\xampp\htdocs\Lockedin\database_clean.sql
+   C:\xampp\htdocs\Lockedin\database.sql
    ```
 
 4. Leave the format as **SQL** and click **Import** / **Go**.
 5. Verify that a database named `workspace_db` now appears in the left sidebar.
 
-Use `database_clean.sql`, not `database.sql`: the latter currently includes Markdown code-fence lines and phpMyAdmin will reject it as SQL.
-
-The import creates the tables, but it intentionally does not add sample rooms or an administrator account. A new account created through the website is a student account.
+The import creates all 9 tables and the local development accounts (`team.admin@lockedin.local` / `team.student@lockedin.local`). Any new account created through the website is always a student account.
 
 ## 4. Set the database password in the app
 
@@ -104,7 +102,7 @@ For example, map a local hostname such as `lockedin.local` to that VirtualHost, 
 | --- | --- |
 | `The application is temporarily unavailable` / HTTP 503 | MySQL is running; `workspace_db` was imported; the username, password, host, and port in `config/database.php` are correct; PHP has `pdo_mysql` enabled. |
 | `404 Not Found` | Confirm the project is at `C:\xampp\htdocs\Lockedin` and use `/Lockedin/public/` in the URL. |
-| phpMyAdmin reports an SQL syntax error at the start of the file | Import `database_clean.sql`, not `database.sql`. |
+| phpMyAdmin reports an SQL syntax error at the start of the file | Make sure you selected `database.sql` with format set to **SQL**. |
 | Apache or MySQL does not start | Read the XAMPP Control Panel logs; another program may already be using ports 80, 443, or 3306. |
 | Styles or images are missing | Start from the landing-page URL above rather than opening a PHP file from the filesystem. |
 
@@ -118,7 +116,7 @@ C:\xampp\htdocs\Lockedin
 
 The intended setup is:
 - Start Apache and MySQL in XAMPP.
-- Import C:\xampp\htdocs\Lockedin\database_clean.sql into phpMyAdmin.
+- Import C:\xampp\htdocs\Lockedin\database.sql into phpMyAdmin.
 - The database name should be workspace_db.
 - Open http://localhost/Lockedin/public/.
 - Configure the local MySQL credentials only in config\database.php (I will not share the password).
