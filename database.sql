@@ -423,3 +423,25 @@ CREATE TABLE IF NOT EXISTS reservation_modifications (
 -- must always assign the student role on the server.
 -- ============================================================
 
+-- ============================================================
+-- TEAM DEVELOPMENT ACCOUNTS (IDEMPOTENT)
+-- Default accounts for local development & testing across all members:
+--   Admin   : team.admin@lockedin.local   / Admin@1234
+--   Student : team.student@lockedin.local / Student@1234
+-- ============================================================
+
+INSERT IGNORE INTO users (name, email, password_hash, role) VALUES
+(
+    'Team Admin',
+    'team.admin@lockedin.local',
+    '$2y$10$QVZvLa3v2e8rGgijufOJNOR9EAqT6QKvjPkclftVBNUNOgtAsEckW',
+    'admin'
+),
+(
+    'Team Student',
+    'team.student@lockedin.local',
+    '$2y$10$KpfMBhqGS15WuL1JJIdz8eO9mAMqYsFEl80I//kIepe6u/g6TDqHe',
+    'student'
+);
+
+

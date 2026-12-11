@@ -213,21 +213,26 @@ class ReportService
 
             if ((string) $row['status'] === 'confirmed') {
                 $confirmedByRoom[$roomId] = ($confirmedByRoom[$roomId] ?? 0) + $minutes;
-            } else {
+            } elseif ((string) $row['status'] === 'pending') {
                 $pendingByRoom[$roomId] = ($pendingByRoom[$roomId] ?? 0) + $minutes;
             }
         }
 
         $rows = [];
         foreach ($rooms as $room) {
-            $roomId = (int) $room['id'];
+            $roomId   = (int) $room['id'];
+            $isActive = ((string) ($room['status'] ?? '') === 'active')
+                && ((string) ($room['floor_status'] ?? '') === 'active');
 
             // Every opening interval of the reporting window, in UTC.
-            $openIntervals = $this->buildOpenIntervals(
-                $schedule[$roomId] ?? [],
-                $range['from_date'],
-                $range['to_date']
-            );
+            // Inactive rooms or rooms on inactive floors have zero available operating hours.
+            $openIntervals = $isActive
+                ? $this->buildOpenIntervals(
+                    $schedule[$roomId] ?? [],
+                    $range['from_date'],
+                    $range['to_date']
+                )
+                : [];
 
             $scheduledHours = $this->totalHours($openIntervals);
 
@@ -238,7 +243,7 @@ class ReportService
                 $this->mergeIntervals($closuresByRoom[$roomId] ?? [])
             );
 
-            $netAvailable = max(0.0, $scheduledHours - $closedHours);
+            $netAvailable = max(0.0, round($scheduledHours - $closedHours, 1));
             $confirmedH   = round(($confirmedByRoom[$roomId] ?? 0) / 60, 1);
             $pendingH     = round(($pendingByRoom[$roomId] ?? 0) / 60, 1);
 

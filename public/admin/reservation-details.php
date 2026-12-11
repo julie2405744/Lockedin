@@ -86,6 +86,7 @@ if ($details === null || empty($details['success'])) {
 
 $reservation  = $details['data']['reservation'] ?? [];
 $modification = $details['data']['modification'] ?? null;
+$reviewEngine = $reviewService->reviewEngineAvailable();
 
 $flash = $_SESSION['admin_flash'] ?? null;
 unset($_SESSION['admin_flash']);
