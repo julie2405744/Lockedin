@@ -26,7 +26,14 @@ $fieldErrorMessage = static function (string $field) use ($errors): string {
     <!-- ── Left: brand panel ──────────────────────────────────── -->
     <div class="auth-shell__brand-panel" role="presentation">
         <div class="auth-shell__brand-content">
-            <div class="auth-brand-wordmark">InFocus</div>
+            <div class="auth-brand-wordmark">
+                <span class="sidebar-brand__mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor" stroke="none"/>
+                    </svg>
+                </span>
+                Locked<span style="color:#E64D69;">In</span>
+            </div>
             <h2 class="auth-brand-tagline">Join thousands of<br>students studying smarter.</h2>
             <p class="auth-brand-sub">
                 Create your free account to start booking study rooms,
@@ -55,10 +62,17 @@ $fieldErrorMessage = static function (string $field) use ($errors): string {
 
             <div class="auth-card__header">
                 <p class="auth-card__home">
-                    <a href="<?= htmlspecialchars($basePath) ?>/landing.php" class="auth-card__home-link">InFocus</a>
+                    <a href="<?= htmlspecialchars($basePath) ?>/landing.php" class="auth-card__home-link" style="display:inline-flex;align-items:center;gap:8px;">
+                        <span class="sidebar-brand__mark" style="width:28px;height:28px;border-radius:8px;" aria-hidden="true">
+                            <svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor" stroke="none"/>
+                            </svg>
+                        </span>
+                        Locked<span>In</span>
+                    </a>
                 </p>
                 <h1 class="auth-card__title">Create your account</h1>
-                <p class="auth-card__subtitle">Student accounts only. Admin access is granted separately.</p>
+                <p class="auth-card__subtitle">Student accounts only. Start reserving study rooms in minutes.</p>
             </div>
 
             <!-- General error alert (non-field errors) -->
@@ -121,18 +135,27 @@ $fieldErrorMessage = static function (string $field) use ($errors): string {
                 <!-- Password -->
                 <div class="form-group">
                     <label class="form-label form-label--required" for="password">Password</label>
-                    <input
-                        class="form-control<?= $fieldErrorClass('password') ?>"
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="At least 8 characters"
-                        required
-                        autocomplete="new-password"
-                        aria-required="true"
-                        aria-describedby="password-hint password-error"
-                        minlength="8"
-                    >
+                    <div class="password-field">
+                        <input
+                            class="form-control<?= $fieldErrorClass('password') ?>"
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="At least 8 characters"
+                            required
+                            autocomplete="new-password"
+                            aria-required="true"
+                            aria-describedby="password-hint password-error"
+                            minlength="8"
+                        >
+                        <button type="button" class="password-field__toggle" data-toggle-password="password"
+                                aria-label="Show password" aria-pressed="false">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
                     <span id="password-hint" class="form-hint">Minimum 8 characters.</span>
                     <?= $fieldErrorMessage('password') ?>
                 </div>

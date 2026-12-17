@@ -95,7 +95,10 @@ $rangeTo                  = (string) ($metrics['range_to'] ?? '');
                             <?php foreach (array_slice($pendingReservations, 0, 5) as $row): ?>
                                 <tr>
                                     <td data-label="Room">
-                                        <strong><?= esc((string) $row['room_name']) ?></strong>
+                                        <a href="<?= esc($basePath) ?>/admin/reservation-details.php?id=<?= (int) $row['id'] ?>"
+                                           style="color:var(--color-primary);font-weight:700;text-decoration:none;">
+                                            <?= esc((string) $row['room_name']) ?>
+                                        </a>
                                         <span class="admin-panel-table__meta">
                                             <?= esc((string) $row['floor_name']) ?>
                                         </span>
@@ -146,7 +149,10 @@ $rangeTo                  = (string) ($metrics['range_to'] ?? '');
                             <?php foreach (array_slice($pendingModifications, 0, 5) as $row): ?>
                                 <tr>
                                     <td data-label="Reservation">
-                                        <strong><?= esc((string) $row['original_room_name']) ?></strong>
+                                        <a href="<?= esc($basePath) ?>/admin/modification-details.php?id=<?= (int) $row['id'] ?>"
+                                           style="color:var(--color-primary);font-weight:700;text-decoration:none;">
+                                            <?= esc((string) $row['original_room_name']) ?>
+                                        </a>
                                         <span class="admin-panel-table__meta">
                                             <?= esc((string) $row['student_name']) ?>
                                         </span>

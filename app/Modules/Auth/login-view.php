@@ -19,7 +19,14 @@ $basePath = $basePath ?? '';
     <!-- ── Left: brand panel ──────────────────────────────────── -->
     <div class="auth-shell__brand-panel" role="presentation">
         <div class="auth-shell__brand-content">
-            <div class="auth-brand-wordmark">InFocus</div>
+            <div class="auth-brand-wordmark">
+                <span class="sidebar-brand__mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor" stroke="none"/>
+                    </svg>
+                </span>
+                Locked<span style="color:#E64D69;">In</span>
+            </div>
             <h2 class="auth-brand-tagline">Your university<br>study space, organised.</h2>
             <p class="auth-brand-sub">
                 Browse available rooms, book a quiet spot, and manage your
@@ -48,10 +55,17 @@ $basePath = $basePath ?? '';
 
             <div class="auth-card__header">
                 <p class="auth-card__home">
-                    <a href="<?= htmlspecialchars($basePath) ?>/landing.php" class="auth-card__home-link">InFocus</a>
+                    <a href="<?= htmlspecialchars($basePath) ?>/landing.php" class="auth-card__home-link" style="display:inline-flex;align-items:center;gap:8px;">
+                        <span class="sidebar-brand__mark" style="width:28px;height:28px;border-radius:8px;" aria-hidden="true">
+                            <svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor" stroke="none"/>
+                            </svg>
+                        </span>
+                        Locked<span>In</span>
+                    </a>
                 </p>
-                <h1 class="auth-card__title">Sign in to InFocus</h1>
-                <p class="auth-card__subtitle">Enter your registered email and password to continue.</p>
+                <h1 class="auth-card__title">Welcome back</h1>
+                <p class="auth-card__subtitle">Sign in with your university email to reserve a study room or manage bookings.</p>
             </div>
 
             <!-- Error alert -->
@@ -102,16 +116,25 @@ $basePath = $basePath ?? '';
                     <div style="display:flex;justify-content:space-between;align-items:center;">
                         <label class="form-label form-label--required" for="password">Password</label>
                     </div>
-                    <input
-                        class="form-control<?= !empty($errors) ? ' form-control--error' : '' ?>"
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Your password"
-                        required
-                        autocomplete="current-password"
-                        aria-required="true"
-                    >
+                    <div class="password-field">
+                        <input
+                            class="form-control<?= !empty($errors) ? ' form-control--error' : '' ?>"
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Your password"
+                            required
+                            autocomplete="current-password"
+                            aria-required="true"
+                        >
+                        <button type="button" class="password-field__toggle" data-toggle-password="password"
+                                aria-label="Show password" aria-pressed="false">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <button class="btn btn--primary btn--block btn--lg" type="submit" id="login-submit">

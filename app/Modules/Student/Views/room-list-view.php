@@ -1,25 +1,8 @@
 <?php
 /**
  * app/Modules/Student/Views/room-list-view.php
- * Member 4 — "Find a Study Room" presentation.
- *
- * Renders the search/filter panel and the responsive room-card grid.
- * Pure presentation: reads $rooms exactly as prepared by the page handler
- * (later: RoomService::searchAvailableRooms). No availability rules or
- * SQL live in this file.
- *
- * Expects:
- *   $basePath      (string)
- *   $rooms         (array)  room cards after filtering:
- *                           id, name, category, floor_name, capacity,
- *                           facilities[], optional image_path,
- *                           optional availability_summary
- *   $facilities    (array)  catalog: ['id' => int, 'name' => string]
- *   $filters       (array)  current values: date, start_time, end_time,
- *                           category, min_capacity, facilities[] (ids)
- *   $activeFilters (array)  chips: ['label', 'removeUrl']
- *   $resultCount   (int)
- *   $totalCount    (int)
+ * Creative Architectural Room Cards + Studio Search Bar + Quick-Preview Modal.
+ * Pure presentation — all filtering & availability come from RoomService.
  */
 
 $basePath      = $basePath ?? '';
@@ -33,9 +16,18 @@ $totalCount    = (int) ($totalCount ?? 0);
 <form id="room-filter-form" method="get" action="<?= esc($basePath) ?>/student/rooms.php"
       aria-label="Search and filter study rooms">
     <div class="filter-panel">
-        <!-- Mobile toggle -->
+        <div class="filter-panel__header">
+            <span class="filter-panel__heading">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                </svg>
+                Find Your Ideal Study Space
+            </span>
+        </div>
+
         <div class="filter-panel__toggle-row">
-            <span style="font-weight:600;color:var(--color-heading);font-size:var(--font-size-sm);">Filters</span>
+            <span style="font-weight:700;color:var(--color-heading);font-size:var(--font-size-sm);">Search &amp; Filters</span>
             <button id="filter-toggle" type="button" class="btn btn--secondary btn--sm"
                     aria-expanded="true" aria-controls="filter-panel-body">
                 Show / hide filters
@@ -44,7 +36,6 @@ $totalCount    = (int) ($totalCount ?? 0);
 
         <div id="filter-panel-body" class="filter-panel__body" data-collapsed="false">
             <div class="filter-panel__grid">
-
                 <div class="filter-panel__field">
                     <label class="form-label" for="filter-date">Date</label>
                     <input type="date" id="filter-date" name="date" class="form-control"
@@ -97,8 +88,7 @@ $totalCount    = (int) ($totalCount ?? 0);
 
             <div class="filter-panel__actions">
                 <button type="button" id="filter-reset" class="btn btn--ghost">Reset</button>
-                <button type="submit" class="btn btn--primary"
-                        data-submit-state="Searching…">Search Rooms</button>
+                <button type="submit" class="btn btn--primary" data-submit-state="Searching…">Search Rooms</button>
             </div>
         </div>
     </div>
@@ -107,8 +97,7 @@ $totalCount    = (int) ($totalCount ?? 0);
 <!-- Active filters + result count -->
 <div class="results-info" role="status">
     <span class="results-info__count">
-        <?= (int) $resultCount ?> of <?= (int) $totalCount ?> rooms
-        <?= $resultCount === 1 ? 'matches' : 'match' ?> your search
+        <?= (int) $resultCount ?> of <?= (int) $totalCount ?> study <?= $resultCount === 1 ? 'room' : 'rooms' ?>
     </span>
     <?php if ($activeFilters): ?>
         <div class="results-info__chips">
@@ -127,90 +116,73 @@ $totalCount    = (int) ($totalCount ?? 0);
     <?php endif; ?>
 </div>
 
-<!-- Availability caveat (required by the specification) -->
+<!-- Availability notice -->
 <div class="alert alert--info" role="status">
     <svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
     </svg>
     <div class="alert__body">
-        <p>Search results show rooms that <strong>look available</strong> right now. Availability is
-        checked again by the server when you submit a booking, so a listed room may still be
-        busy by the time your request is reviewed.</p>
+        <p>Availability is verified live by the server when you submit a booking request. Click <strong>Quick View</strong> to inspect specs or <strong>Reserve</strong> to pick your slot.</p>
     </div>
 </div>
 
-<!-- Room cards -->
+<!-- Creative Room Cards Grid -->
 <?php if ($rooms): ?>
     <div class="room-grid">
         <?php foreach ($rooms as $room): ?>
             <?php
-            $detailUrl = $basePath . '/student/room-details.php?id=' . (int) $room['id'];
+            $detailUrl     = $basePath . '/student/room-details.php?id=' . (int) $room['id'];
+            $categoryKey   = in_array($room['category'] ?? '', ['individual_study', 'group_study', 'lounge'], true)
+                ? (string) $room['category']
+                : 'individual_study';
+            $categoryLabel = roomCategoryLabel((string) ($room['category'] ?? ''));
             $facilityNames = array_map('strval', $room['facilities'] ?? []);
             $visibleChips  = array_slice($facilityNames, 0, 3);
             $extraCount    = count($facilityNames) - count($visibleChips);
             $availability  = $room['availability_summary'] ?? null;
-            $isFree        = $availability !== null
-                && stripos((string) $availability, 'available') !== false;
+            $isFree        = $availability !== null && stripos((string) $availability, 'available') !== false;
             ?>
             <article class="room-card">
-                <a class="room-card__link" href="<?= esc($detailUrl) ?>"
-                   aria-label="View details for <?= esc((string) $room['name']) ?>">
-                    <div class="card__img-wrap">
-                        <?php if (!empty($room['image_path'])): ?>
-                            <img src="<?= esc((string) $room['image_path']) ?>">
-                        <?php else: ?>
-                            <div class="card__img-placeholder">
-                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                     stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01M9 17h.01M15 17h.01"/>
-                                </svg>
-                            </div>
-                        <?php endif; ?>
-                    </div>
-                </a>
-                <div class="card__body">
-                    <span class="badge badge--active room-card__category">
-                        <?= esc(roomCategoryLabel((string) $room['category'])) ?>
-                    </span>
-                    <a class="room-card__link" href="<?= esc($detailUrl) ?>">
-                        <h3 class="card__title"><?= esc((string) $room['name']) ?></h3>
-                    </a>
-                    <div class="card__meta">
-                        <span class="card__meta-item">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01M9 17h.01M15 17h.01"/>
-                            </svg>
-                            <?= esc((string) $room['floor_name']) ?>
-                        </span>
-                        <span class="card__meta-item">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <div class="room-card__visual room-card__visual--<?= esc($categoryKey) ?>">
+                    <?php if (!empty($room['image_path'])): ?>
+                        <img src="<?= esc((string) $room['image_path']) ?>" alt="">
+                    <?php endif; ?>
+                    <div class="room-card__visual-top">
+                        <span class="room-card__cat-pill"><?= esc($categoryLabel) ?></span>
+                        <span class="room-card__cap-pill">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-                                <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
                             </svg>
-                            Seats <?= esc((string) $room['capacity']) ?>
+                            <?= esc((string) $room['capacity']) ?> seats
                         </span>
                     </div>
+                    <div class="room-card__visual-bottom">
+                        <span class="room-card__floor-tag"><?= esc((string) $room['floor_name']) ?></span>
+                    </div>
+                </div>
+
+                <div class="room-card__body">
+                    <a href="<?= esc($detailUrl) ?>" class="room-card__title">
+                        <h3><?= esc((string) $room['name']) ?></h3>
+                    </a>
+
                     <?php if ($availability !== null): ?>
                         <p class="room-card__availability <?= $isFree ? 'room-card__availability--free' : 'room-card__availability--busy' ?>">
                             <?php if ($isFree): ?>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                                     <path d="M20 6 9 17l-5-5"/>
                                 </svg>
                             <?php else: ?>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                                     <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
                                 </svg>
                             <?php endif; ?>
                             <?= esc((string) $availability) ?>
                         </p>
                     <?php endif; ?>
+
                     <?php if ($visibleChips): ?>
-                        <p class="room-card__facilities-label">Facilities</p>
                         <div class="room-card__chips">
                             <?php foreach ($visibleChips as $facilityName): ?>
                                 <span class="room-chip"><?= esc($facilityName) ?></span>
@@ -221,8 +193,24 @@ $totalCount    = (int) ($totalCount ?? 0);
                         </div>
                     <?php endif; ?>
                 </div>
-                <div class="card__footer">
-                    <a href="<?= esc($detailUrl) ?>" class="btn btn--primary btn--sm">View details</a>
+
+                <div class="room-card__footer">
+                    <button type="button"
+                            class="btn btn--secondary btn--sm"
+                            data-room-preview
+                            data-room-name="<?= esc((string) $room['name']) ?>"
+                            data-room-category="<?= esc($categoryLabel) ?>"
+                            data-room-floor="<?= esc((string) $room['floor_name']) ?>"
+                            data-room-capacity="<?= esc((string) $room['capacity']) ?>"
+                            data-room-availability="<?= esc((string) ($availability ?? '')) ?>"
+                            data-room-free="<?= $isFree ? '1' : '0' ?>"
+                            data-room-facilities="<?= esc(implode('|', $facilityNames)) ?>"
+                            data-room-url="<?= esc($detailUrl) ?>">
+                        Quick View
+                    </button>
+                    <a href="<?= esc($detailUrl) ?>" class="btn btn--primary btn--sm btn--block">
+                        Reserve &rarr;
+                    </a>
                 </div>
             </article>
         <?php endforeach; ?>
@@ -236,8 +224,7 @@ $totalCount    = (int) ($totalCount ?? 0);
         </div>
         <h2 class="empty-state__title">No rooms match your search</h2>
         <p class="empty-state__description">
-            Try removing some filters, lowering the minimum capacity, or searching a different
-            date and time. New rooms appear here as soon as they are published.
+            Try removing some filters, lowering the minimum capacity, or searching a different date and time.
         </p>
         <a href="<?= esc($basePath) ?>/student/rooms.php" class="btn btn--primary">Clear all filters</a>
     </div>

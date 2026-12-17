@@ -25,12 +25,44 @@ $facilityNames = array_map('strval', $room['facilities'] ?? []);
 
 // Group the room's operating hours by weekday (0 = Sunday … 6 = Saturday).
 $daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+$todayIndex = (int) (new DateTimeImmutable('now', new DateTimeZone('Africa/Cairo')))->format('w');
 $hoursByDay = [];
 foreach ($room['hours'] ?? [] as $interval) {
     $hoursByDay[(int) $interval['day_of_week']][] =
         $interval['opens_at'] . '–' . $interval['closes_at'];
 }
 ?>
+<a class="student-backlink" href="<?= esc($basePath) ?>/student/rooms.php">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+    </svg>
+    Back to Study Rooms
+</a>
+
+<ol class="booking-stepper" aria-label="Reservation steps">
+    <li class="booking-stepper__step booking-stepper__step--done">
+        <span class="booking-stepper__num" aria-hidden="true">&#10003;</span>
+        <div>
+            <p class="booking-stepper__title">1. Room selected</p>
+            <p class="booking-stepper__sub"><?= esc((string) ($room['name'] ?? 'Study room')) ?></p>
+        </div>
+    </li>
+    <li class="booking-stepper__step booking-stepper__step--active" aria-current="step">
+        <span class="booking-stepper__num" aria-hidden="true">2</span>
+        <div>
+            <p class="booking-stepper__title">2. Choose date &amp; time</p>
+            <p class="booking-stepper__sub">Pick a slot inside operating hours</p>
+        </div>
+    </li>
+    <li class="booking-stepper__step">
+        <span class="booking-stepper__num" aria-hidden="true">3</span>
+        <div>
+            <p class="booking-stepper__title">3. Request submitted</p>
+            <p class="booking-stepper__sub">Reviewed by an administrator</p>
+        </div>
+    </li>
+</ol>
 <div class="room-top">
     <div>
         <div class="room-details__img">
@@ -108,8 +140,13 @@ foreach ($room['hours'] ?? [] as $interval) {
             </thead>
             <tbody>
                 <?php foreach ($daysOfWeek as $index => $dayName): ?>
-                    <tr>
-                        <td class="hours-table__day"><?= esc($dayName) ?></td>
+                    <tr<?= $index === $todayIndex ? ' class="hours-table__today"' : '' ?>>
+                        <td class="hours-table__day">
+                            <?= esc($dayName) ?>
+                            <?php if ($index === $todayIndex): ?>
+                                <span class="text-xs" style="font-weight:700;margin-left:6px;">(Today)</span>
+                            <?php endif; ?>
+                        </td>
                         <?php if (isset($hoursByDay[$index])): ?>
                             <td><?= esc(implode(', ', $hoursByDay[$index])) ?></td>
                         <?php else: ?>
