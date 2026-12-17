@@ -234,40 +234,101 @@
   padding: 12px 14px;
   border-radius: var(--radius-md);
   background: var(--color-info-bg);
-  color: #3E524B;
+  color: var(--color-text);
   font-size: 0.78rem;
   line-height: 1.5;
 }
 
 /* Modification Comparison Cards */
+.reservation-compare,
 .reservation-comparison {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
+.reservation-compare__card,
 .reservation-comparison__col {
-  padding: 18px;
+  padding: 20px;
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
-  background: var(--color-surface-tint);
+  background: var(--color-surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
+.reservation-compare__card--proposed,
 .reservation-comparison__col--proposed {
-  border-color: rgba(101, 117, 99, 0.4);
+  border-color: rgba(19, 40, 94, 0.28);
   background: var(--color-primary-light);
+}
+
+.reservation-compare__eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--color-muted);
+}
+
+.reservation-compare__card--proposed .reservation-compare__eyebrow {
+  color: var(--color-primary);
+}
+
+.reservation-compare__room {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-heading);
+}
+
+.reservation-compare__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.86rem;
+}
+
+.reservation-compare__label {
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.reservation-compare__value {
+  color: var(--color-heading);
+  font-weight: 600;
+  text-align: right;
+}
+
+.reservation-compare__value--changed {
+  color: var(--color-primary);
+  font-weight: 700;
 }
 
 .reservation-reason {
   padding: 13px 16px;
   border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
   font-size: 0.86rem;
+  line-height: 1.5;
 }
 
 .reservation-reason--rejected {
   background: var(--color-danger-bg);
   border: 1px solid var(--color-danger-border);
   color: #991B1B;
+}
+
+.reservation-reason--invalid {
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  color: #92400E;
 }
 
 @media (max-width: 960px) {
@@ -282,6 +343,7 @@
 
 @media (max-width: 600px) {
   .reservation-interval,
+  .reservation-compare,
   .reservation-comparison {
     grid-template-columns: 1fr;
   }
