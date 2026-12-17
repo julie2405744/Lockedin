@@ -6,7 +6,7 @@
  * Usage for content: use output buffering — see usage pattern in login.php
  */
 
-$pageTitle = $pageTitle ?? 'InFocus';
+$pageTitle = $pageTitle ?? 'LockedIn';
 $basePath = defined('BASE_PATH') ? BASE_PATH : '';
 ?>
 <!DOCTYPE html>
@@ -14,8 +14,8 @@ $basePath = defined('BASE_PATH') ? BASE_PATH : '';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="InFocus — Study Room Booking System. Find and reserve study rooms at your university.">
-    <title><?= htmlspecialchars($pageTitle) ?> — InFocus</title>
+    <meta name="description" content="LockedIn — Study Room Booking System. Find and reserve study rooms at your university.">
+    <title><?= htmlspecialchars($pageTitle) ?> — LockedIn</title>
 
     <!-- Design system CSS -->
     <link rel="stylesheet" href="<?= htmlspecialchars($basePath) ?>/assets/css/variables.css">

@@ -1,131 +1,170 @@
-/* =============================================================
-   InFocus — Room Management module styles — Member 2
-   Uses only shared tokens (variables.css) and shared components.
-   Module-specific: sub-navigation, table action cells, interval
-   editor scaffolding added in later milestones.
-   ============================================================= */
+/* ==========================================================================
+   room-management.css — Admin Rooms, Floors, Facilities, Hours & Closures
+   ========================================================================== */
 
-/* ── Module sub-navigation ───────────────────────────────────── */
-.rooms-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-bottom: var(--space-6);
-    padding-bottom: var(--space-4);
-    border-bottom: 1px solid var(--color-border);
+/* Sub-navigation Pill Strip (.rooms-nav) */
+.rooms-nav,
+.rooms-subnav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px;
+  margin-bottom: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  width: fit-content;
+  max-width: 100%;
 }
 
-.rooms-nav__link {
-    padding: var(--space-2) var(--space-4);
-    border: 1px solid transparent;
-    border-radius: var(--radius-md);
-    font-size: var(--font-size-sm);
-    font-weight: 500;
-    color: var(--color-text);
-    text-decoration: none;
-    transition: background var(--transition), color var(--transition);
+.rooms-nav__link,
+.rooms-subnav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  text-decoration: none;
+  transition: background var(--transition-fast), color var(--transition-fast);
 }
 
-.rooms-nav__link:hover {
-    background: var(--color-neutral-bg);
-    text-decoration: none;
+.rooms-nav__link:hover,
+.rooms-subnav__link:hover {
+  background: var(--color-surface-subtle);
+  color: var(--color-heading);
 }
 
-.rooms-nav__link--active {
-    background: var(--color-primary-soft);
-    border-color: rgba(37, 99, 235, 0.2);
-    color: var(--color-primary);
-    font-weight: 600;
+.rooms-nav__link--active,
+.rooms-subnav__link--active {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.rooms-nav__link--active:hover,
+.rooms-subnav__link--active:hover {
+  background: var(--color-primary-dark);
+  color: #fff;
 }
 
 .rooms-nav__link:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
-/* ── Management table helpers ────────────────────────────────── */
-.rooms-table__actions {
-    display: flex;
-    gap: var(--space-2);
-    justify-content: flex-end;
-    white-space: nowrap;
+/* Table Actions & Metadata */
+.rooms-table__actions,
+.table-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 
 .rooms-table__actions form {
-    margin: 0;
+  margin: 0;
+  display: inline-flex;
 }
 
 .rooms-meta {
-    font-size: var(--font-size-xs);
-    color: var(--color-muted);
+  font-size: var(--font-size-xs);
+  color: var(--color-muted);
+  margin-top: 2px;
 }
 
-@media (max-width: 767px) {
-    .rooms-table__actions {
-        flex-direction: column;
-        align-items: stretch;
-    }
-}
-
-/* ── Operating-hours editor (milestone F4) ───────────────────── */
+/* Operating Hours Editor (.oh-day, .oh-list, .oh-row) */
 .oh-day {
-    margin: 0 0 var(--space-4);
-    padding: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  margin: 0 0 var(--space-4);
+  background: var(--color-surface);
 }
 
 .oh-day legend {
-    padding: 0 var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--color-heading);
+  padding: 0 8px;
 }
 
 .oh-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 
-/* Empty-day hint: injected only when the list truly has no rows. */
 .oh-list:empty::after {
-    content: 'No intervals — students cannot book on this day.';
-    color: var(--color-muted);
-    font-size: var(--font-size-sm);
-    padding: var(--space-1) 0;
+  content: 'Closed on this day — add an interval to open bookings.';
+  font-size: var(--font-size-xs);
+  color: var(--color-muted);
+  font-style: italic;
 }
 
 .oh-row {
-    display: grid;
-    grid-template-columns: 128px 20px 128px auto;
-    gap: var(--space-2);
-    align-items: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .oh-row .form-control {
-    width: auto;
+  width: auto;
+  min-width: 130px;
 }
 
 .oh-sep {
-    color: var(--color-muted);
-    text-align: center;
+  color: var(--color-muted);
+  font-weight: 700;
 }
 
 .oh-day__actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-@media (max-width: 767px) {
-    .oh-row {
-        grid-template-columns: 1fr 1fr;
-    }
+/* Management Forms & Check Chips */
+.management-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: var(--space-5);
+}
 
-    .oh-sep {
-        display: none;
-    }
+.management-form-card {
+  max-width: 780px;
+}
 
-    .oh-row [data-remove-interval] {
-        grid-column: span 2;
-        justify-self: start;
-    }
+.facility-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.facility-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-tint);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.facility-check:has(input:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
 }

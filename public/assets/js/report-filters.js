@@ -22,8 +22,17 @@
             return;
         }
 
+        if (event.defaultPrevented || form.dataset.confirmed === 'true') {
+            return;
+        }
+
         var message = form.getAttribute('data-confirm');
         if (!message) {
+            return;
+        }
+
+        // If the shared native <dialog> is present, navigation.js handles confirmation.
+        if (document.getElementById('app-confirm-dialog')) {
             return;
         }
 
@@ -35,6 +44,10 @@
     /* ── 2. Submit state on the pressed button ─────────────────── */
 
     document.addEventListener('submit', function (event) {
+        if (event.defaultPrevented) {
+            return;
+        }
+
         var form = event.target;
         if (!form || !(form instanceof HTMLFormElement)) {
             return;

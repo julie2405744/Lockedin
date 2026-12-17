@@ -23,8 +23,8 @@ $base = BASE_PATH;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="InFocus — Find and reserve university study rooms instantly. Book quiet spaces, manage reservations, and study smarter.">
-    <title>InFocus — Your University Study Space, Organised</title>
+    <meta name="description" content="LockedIn — Find and reserve university study rooms instantly. Book quiet spaces, manage reservations, and study smarter.">
+    <title>LockedIn — Your University Study Space, Organised</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="<?= $base ?>/assets/css/landing.css">
@@ -35,7 +35,14 @@ $base = BASE_PATH;
      NAVBAR
 ════════════════════════════════════════════ -->
 <nav class="lp-nav" id="lp-navbar">
-    <a href="<?= $base ?>/landing.php" class="lp-nav__logo">In<span>Focus</span></a>
+    <a href="<?= $base ?>/landing.php" class="lp-nav__logo">
+        <span class="lp-logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor" stroke="none"/>
+            </svg>
+        </span>
+        Locked<span>In</span>
+    </a>
 
     <ul class="lp-nav__links">
         <li><a href="#how-it-works">How it works</a></li>
@@ -201,7 +208,7 @@ $base = BASE_PATH;
 ════════════════════════════════════════════ -->
 <section class="lp-cta">
     <h2>Ready to find your focus?</h2>
-    <p>Join hundreds of students already booking study rooms through InFocus.</p>
+    <p>Join hundreds of students already booking study rooms through LockedIn.</p>
     <div class="lp-cta__btns">
         <a href="<?= $base ?>/register.php" class="btn-cta-white"   id="cta-signup">Get started free</a>
         <a href="<?= $base ?>/login.php"    class="btn-cta-outline" id="cta-login">Sign in</a>
@@ -212,8 +219,15 @@ $base = BASE_PATH;
      FOOTER
 ════════════════════════════════════════════ -->
 <footer class="lp-footer">
-    <a href="<?= $base ?>/landing.php" class="lp-footer__logo">In<span>Focus</span></a>
-    <p class="lp-footer__copy">© <?= date('Y') ?> InFocus. All rights reserved.</p>
+    <a href="<?= $base ?>/landing.php" class="lp-footer__logo">
+        <span class="lp-logo-mark lp-logo-mark--sm" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor" stroke="none"/>
+            </svg>
+        </span>
+        Locked<span>In</span>
+    </a>
+    <p class="lp-footer__copy">© <?= date('Y') ?> LockedIn. All rights reserved.</p>
     <ul class="lp-footer__links">
         <li><a href="<?= $base ?>/login.php">Sign in</a></li>
         <li><a href="<?= $base ?>/register.php">Register</a></li>
