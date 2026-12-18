@@ -1,0 +1,68 @@
+<?php
+/**
+ * public/admin/facilities.php
+ * Facilities management list — Member 2 (frontend F3).
+ *
+ * GET  : list facilities with room-usage counts.
+ * POST : remove a facility (admin only, CSRF protected). The server
+ *        refuses while any room still uses the facility, and the
+ *        UI hides the Remove button for used facilities anyway.
+ */
+
+require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../app/Core/Auth.php';
+require_once __DIR__ . '/../../app/Core/Csrf.php';
+require_once __DIR__ . '/../../app/Core/helpers.php';
+require_once __DIR__ . '/../../app/Services/RoomService.php';
+
+Auth::startSession();
+Auth::requireAdmin();
+
+$currentUser = Auth::user();
+$roomService = new RoomService($pdo);
+$repo        = new RoomRepository($pdo);
+$basePath    = defined('BASE_PATH') ? BASE_PATH : '';
+$pageStyles  = '<link rel="stylesheet" href="' . esc($basePath) . '/assets/css/room-management.css">';
+$pageScripts = '<script src="' . esc($basePath) . '/assets/js/room-management.js" defer></script>';
+
+/* ── POST: remove a facility (POST-redirect-GET) ─────────────── */
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!Csrf::validate($_POST['csrf_token'] ?? '')) {
+        $_SESSION['rooms_flash'] = ['type' => 'danger', 'message' => 'Your session expired. Please refresh and try again.'];
+    } else {
+        $id     = (int) ($_POST['facility_id'] ?? 0);
+        $action = (string) ($_POST['action'] ?? '');
+
+        if ($action !== 'remove') {
+            $_SESSION['rooms_flash'] = ['type' => 'danger', 'message' => 'Unknown action.'];
+        } else {
+            $result = $roomService->deleteFacility($id);
+
+            $_SESSION['rooms_flash'] = [
+                'type'    => $result['success'] ? 'success' : 'danger',
+                'message' => $result['message'],
+            ];
+        }
+    }
+
+    header('Location: ' . $basePath . '/admin/facilities.php');
+    exit;
+}
+
+/* ── GET: list ────────────────────────────────────────────────── */
+$facilities = $repo->findAllFacilities();
+$roomCounts = $repo->findRoomCountsByFacility();
+$flash      = $_SESSION['rooms_flash'] ?? null;
+unset($_SESSION['rooms_flash']);
+
+$pageTitle    = 'Facilities';
+$pageSubtitle = 'The amenities students can filter rooms by. Facilities still attached to rooms cannot be removed.';
+$pageActions  = '<a href="' . esc($basePath) . '/admin/facility-form.php" class="btn btn--primary">'
+    . '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>'
+    . 'Add facility</a>';
+
+ob_start();
+require __DIR__ . '/../../app/Modules/Rooms/Views/facilities-view.php';
+$content = ob_get_clean();
+
+require __DIR__ . '/../../app/Views/layouts/app-layout.php';

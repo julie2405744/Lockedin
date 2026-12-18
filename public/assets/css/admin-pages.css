@@ -1,0 +1,423 @@
+/* ==========================================================================
+   admin-pages.css — Admin Dashboard, Queues, Reviews & Reports (UI Only)
+   ========================================================================== */
+
+/* ── Summary KPI Cards (.admin-summary) ───────────────────────────── */
+.admin-summary,
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.admin-summary__card,
+.kpi-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 22px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  text-decoration: none;
+  color: inherit;
+  overflow: hidden;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.admin-summary__card::before,
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-primary), #27447D);
+}
+
+.admin-summary__card--attention::before,
+.kpi-card--attention::before {
+  background: linear-gradient(90deg, #E64D69, #C93D58);
+}
+
+a.admin-summary__card:hover,
+a.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-border-strong);
+  color: inherit;
+}
+
+.admin-summary__label,
+.kpi-card__label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--color-muted);
+}
+
+.admin-summary__value,
+.kpi-card__value {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: var(--color-heading);
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-summary__card--attention .admin-summary__value {
+  color: #C93D58;
+}
+
+.admin-summary__sub,
+.kpi-card__meta {
+  font-size: 0.78rem;
+  color: var(--color-muted);
+}
+
+/* ── Two-Column Queue Layout (.admin-columns) ─────────────────────── */
+.admin-columns,
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+  align-items: start;
+}
+
+.admin-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.admin-backlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-muted);
+  text-decoration: none;
+}
+
+.admin-backlink:hover {
+  color: var(--color-primary);
+}
+
+/* ── Admin Tables & Metadata ──────────────────────────────────────── */
+.admin-panel-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.admin-panel-table th,
+.admin-table th {
+  text-align: left;
+  padding: 12px 14px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+  background: var(--color-surface-tint);
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.admin-panel-table td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.admin-panel-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-panel-table tbody tr:hover {
+  background: var(--color-surface-tint);
+}
+
+.admin-panel-table__meta {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--color-muted);
+  margin-top: 2px;
+}
+
+.admin-nowrap {
+  white-space: nowrap;
+}
+
+.admin-panel-table__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ── Empty Inline State ───────────────────────────────────────────── */
+.admin-empty-inline {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.admin-empty-inline strong {
+  color: var(--color-heading);
+}
+
+/* ── Quick Links Strip (.admin-quicklinks) ────────────────────────── */
+.admin-quicklinks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-quicklink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-tint);
+  border: 1px solid var(--color-border);
+  color: var(--color-heading);
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.admin-quicklink:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.admin-quicklink__icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.admin-quicklink__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ── Admin Details & Review Panel (.admin-facts, .admin-review) ───── */
+.admin-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.admin-facts__item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+}
+
+.admin-facts__label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+  margin: 0;
+}
+
+.admin-facts__value {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--color-heading);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.admin-facts__value--muted {
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.admin-review {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.admin-review__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+}
+
+.admin-review__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-review__note {
+  font-size: var(--font-size-xs);
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
+/* ── Admin Reports: Filter Summary, Totals & Utilization Bars ─────── */
+.admin-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 20px 22px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--space-5);
+}
+
+.admin-filter-bar .form-group {
+  flex: 1 1 170px;
+}
+
+.admin-filter-summary {
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+  margin-bottom: var(--space-4);
+}
+
+.admin-filter-summary strong {
+  color: var(--color-heading);
+}
+
+.admin-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: var(--space-5);
+}
+
+.admin-totals > div {
+  padding: 16px 18px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+}
+
+.admin-total__label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+}
+
+.admin-total__value {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--color-heading);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-util {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 140px;
+}
+
+.admin-util__track,
+.util-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-subtle);
+  overflow: hidden;
+}
+
+.admin-util__fill,
+.util-bar__fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--color-primary), #E64D69);
+}
+
+.admin-util__fill--low {
+  background: #94A3B8;
+}
+
+.admin-util__fill--high {
+  background: var(--color-primary);
+}
+
+.admin-util__value {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-heading);
+  min-width: 44px;
+  text-align: right;
+}
+
+.admin-util__value--na {
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────── */
+@media (max-width: 1080px) {
+  .admin-summary,
+  .kpi-grid,
+  .admin-quicklinks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-columns,
+  .admin-grid,
+  .admin-review {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .admin-summary,
+  .kpi-grid,
+  .admin-quicklinks {
+    grid-template-columns: 1fr;
+  }
+}

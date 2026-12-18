@@ -1,0 +1,1104 @@
+/* ==========================================================================
+   student-pages.css — Editorial Bento Dashboard, Creative Room Cards & Tickets
+   ========================================================================== */
+
+/* ── Obsidian Welcome Command Hero ────────────────────────────────── */
+.student-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: 32px 34px;
+  border-radius: var(--radius-xl);
+  background:
+    linear-gradient(135deg, rgba(13, 28, 69, 0.9) 0%, rgba(19, 40, 94, 0.85) 60%, rgba(23, 43, 77, 0.88) 100%),
+    url('../images/hero-bg.jpg') center/cover no-repeat;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  margin-bottom: var(--space-6);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  flex-wrap: wrap;
+}
+
+.student-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(2.5px);
+  -webkit-backdrop-filter: blur(2.5px);
+  background: radial-gradient(circle at 90% 85%, rgba(230, 77, 105, 0.22) 0%, transparent 48%);
+  pointer-events: none;
+}
+
+.student-hero__copy,
+.student-hero__actions {
+  position: relative;
+  z-index: 1;
+}
+
+.student-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  background: rgba(230, 77, 105, 0.18);
+  border: 1px solid rgba(230, 77, 105, 0.35);
+  color: #FFE4E9;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+}
+
+.student-hero__title {
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.student-hero__sub {
+  max-width: 560px;
+  color: #CBD5E1;
+  font-size: 0.96rem;
+}
+
+.student-hero__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.student-hero__cta-primary {
+  padding: 13px 24px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #E64D69, #C93D58);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.94rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  box-shadow: 0 10px 22px -6px rgba(230, 77, 105, 0.55);
+  transition: transform var(--transition-fast), filter var(--transition-fast);
+}
+
+.student-hero__cta-primary:hover {
+  color: #fff;
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.student-hero__cta-secondary {
+  padding: 13px 20px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background var(--transition-fast);
+}
+
+.student-hero__cta-secondary:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* ── Bento KPI Cards ──────────────────────────────────────────────── */
+.bento-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.bento-stat {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  text-decoration: none;
+  color: inherit;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.bento-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-primary-soft);
+  color: inherit;
+}
+
+.bento-stat__icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bento-stat__icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.bento-stat__icon--indigo  { background: #EEF1F8; color: #13285E; }
+.bento-stat__icon--emerald { background: #F0FDF4; color: #15803D; }
+.bento-stat__icon--amber   { background: #FFF0F3; color: #E64D69; }
+
+.bento-stat__value {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--color-heading);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.bento-stat__label {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+  margin-top: 3px;
+}
+
+/* ── 2-Column Bento Dashboard Grid ────────────────────────────────── */
+.dashboard-bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.dashboard-bento__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* Quick Category Shortcuts */
+.shortcut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shortcut-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-tint);
+  border: 1px solid var(--color-border);
+  text-decoration: none;
+  color: var(--color-heading);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.shortcut-tile:hover {
+  transform: translateX(3px);
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+
+.shortcut-tile__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.shortcut-tile__dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.shortcut-tile__dot--solo   { background: #EEF1F8; color: #13285E; }
+.shortcut-tile__dot--group  { background: #FFF0F3; color: #C93D58; }
+.shortcut-tile__dot--lounge { background: #F1F5F9; color: #172B4D; }
+
+.shortcut-tile__title {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.shortcut-tile__sub {
+  font-size: 0.76rem;
+  color: var(--color-muted);
+}
+
+/* Journey Steps inside Sidebar Panel */
+.journey-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.journey-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.journey-item__num {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--color-primary);
+  color: #FDF9F2;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.journey-item__title {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--color-heading);
+}
+
+.journey-item__desc {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  margin-top: 2px;
+}
+
+/* ── Modern Reservation Ticket Cards (Dashboard & My Reservations) ── */
+.ticket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ticket-card {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.ticket-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: #CBD5E1;
+}
+
+.ticket-card__date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: #13285E;
+  color: #fff;
+  text-align: center;
+}
+
+.ticket-card__month {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #E64D69;
+}
+
+.ticket-card__day {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.05;
+  color: #fff;
+}
+
+.ticket-card__dow {
+  font-size: 0.68rem;
+  color: #CBD5E1;
+  margin-top: 2px;
+}
+
+.ticket-card__main {
+  min-width: 0;
+}
+
+.ticket-card__top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.ticket-card__room {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--color-heading);
+  text-decoration: none;
+}
+
+.ticket-card__room:hover {
+  color: var(--color-primary);
+}
+
+.ticket-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  color: var(--color-muted);
+}
+
+.ticket-card__meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ticket-card__time-pill {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-heading);
+  background: var(--color-surface-subtle);
+  padding: 3px 9px;
+  border-radius: 7px;
+}
+
+.ticket-card__reason {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--color-danger-bg);
+  color: #991B1B;
+  font-size: 0.8rem;
+}
+
+.ticket-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* ── Studio Filter Panel (Browse Rooms) ───────────────────────────── */
+.filter-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--space-5);
+}
+
+.filter-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.filter-panel__heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--color-heading);
+}
+
+.filter-panel__toggle-row {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.filter-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.filter-panel__field {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.filter-panel__field--wide {
+  grid-column: span 2;
+}
+
+.filter-panel__check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.filter-panel__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-tint);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.filter-panel__check:has(input:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+
+.filter-panel__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* Results Info & Active Filter Chips */
+.results-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+
+.results-info__count {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--color-heading);
+}
+
+.results-info__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.filter-chip a {
+  display: inline-flex;
+  color: inherit;
+}
+
+/* ── Creative Architectural Room Cards Grid ───────────────────────── */
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: var(--space-5);
+}
+
+.room-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-fast);
+}
+
+.room-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--color-sage);
+}
+
+.room-card__visual {
+  position: relative;
+  height: 152px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #F7F6F2;
+  overflow: hidden;
+}
+
+.room-card__visual--individual_study {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(230, 77, 105, 0.28) 0%, transparent 55%),
+    linear-gradient(135deg, #0D1C45 0%, #13285E 100%);
+}
+
+.room-card__visual--group_study {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.18) 0%, transparent 55%),
+    linear-gradient(135deg, #172B4D 0%, #27447D 100%);
+}
+
+.room-card__visual--lounge {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(230, 77, 105, 0.32) 0%, transparent 55%),
+    linear-gradient(135deg, #1E293B 0%, #334155 100%);
+}
+
+.room-card__visual img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.36;
+}
+
+.room-card__visual-top,
+.room-card__visual-bottom {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.room-card__cat-pill {
+  padding: 4px 11px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.room-card__cap-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(11, 17, 32, 0.55);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #F8FAFC;
+}
+
+.room-card__floor-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.room-card__body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.room-card__title {
+  font-size: 1.18rem;
+  color: var(--color-heading);
+  text-decoration: none;
+}
+
+.room-card__title:hover {
+  color: var(--color-primary);
+}
+
+.room-card__availability {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 10px;
+  width: fit-content;
+}
+
+.room-card__availability--free {
+  background: var(--color-success-bg);
+  color: #425B43;
+}
+
+.room-card__availability--busy {
+  background: var(--color-danger-bg);
+  color: #9A413B;
+}
+
+.room-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.room-chip {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.room-chip--more {
+  background: var(--color-primary-light);
+  border-color: transparent;
+  color: var(--color-primary-dark);
+}
+
+.room-card__footer {
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-tint);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+}
+
+/* ── Room Details & Guided Booking Stepper ────────────────────────── */
+.student-backlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.student-backlink:hover {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+}
+
+.booking-stepper {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-6);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.booking-stepper__step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-size: 0.86rem;
+  color: var(--color-muted);
+}
+
+.booking-stepper__step--done {
+  border-color: var(--color-success-border);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.booking-stepper__step--active,
+.booking-stepper__step--current {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+.booking-stepper__num {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--color-surface-subtle);
+  color: var(--color-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.booking-stepper__step--done .booking-stepper__num {
+  background: var(--color-success);
+  color: #fff;
+}
+
+.booking-stepper__step--active .booking-stepper__num,
+.booking-stepper__step--current .booking-stepper__num {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.booking-stepper__title {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--color-heading);
+  line-height: 1.25;
+}
+
+.booking-stepper__sub {
+  font-size: 0.76rem;
+  color: var(--color-muted);
+  margin-top: 2px;
+}
+
+/* Room Details Hero Card (.room-top) */
+.room-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: var(--space-6);
+  padding: 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--space-6);
+  align-items: start;
+}
+
+.room-details__img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: linear-gradient(135deg, #0D1C45 0%, #13285E 100%);
+  border: 1px solid var(--color-border);
+}
+
+.room-details__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.room-details__img-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.72);
+  background:
+    radial-gradient(circle at 80% 20%, rgba(230, 77, 105, 0.28) 0%, transparent 55%),
+    linear-gradient(135deg, #0D1C45 0%, #13285E 100%);
+}
+
+.room-details__image-note {
+  margin-top: 10px;
+  font-size: var(--font-size-xs);
+  color: var(--color-muted);
+}
+
+.room-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: var(--space-4) 0;
+}
+
+.room-fact {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+}
+
+.room-fact__label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+  margin-bottom: 3px;
+}
+
+.room-fact__value {
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--color-heading);
+}
+
+.room-card__facilities-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+  margin-bottom: 8px;
+}
+
+/* Weekly Operating Hours Table */
+.hours-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.hours-table th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.hours-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.hours-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.hours-table__day {
+  font-weight: 600;
+  color: var(--color-heading);
+  width: 42%;
+}
+
+.hours-table__today td {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.hours-table__closed {
+  color: var(--color-subtle);
+  font-style: italic;
+}
+
+.room-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.room-hero__info {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: 26px;
+  box-shadow: var(--shadow-sm);
+}
+
+.room-hero__title {
+  font-size: 1.7rem;
+  margin: 10px 0 8px;
+}
+
+.room-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 16px;
+  font-size: 0.88rem;
+  color: var(--color-muted);
+}
+
+.hours-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hours-list__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  background: var(--color-surface-tint);
+}
+
+.hours-list__row--today {
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  font-weight: 700;
+  border: 1px solid rgba(101, 117, 99, 0.3);
+}
+
+/* ── Filter Tabs (My Reservations) ────────────────────────────────── */
+.res-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+  padding: 6px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.res-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  text-decoration: none;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.res-tabs__tab:hover {
+  background: var(--color-surface-subtle);
+  color: var(--color-heading);
+}
+
+.res-tabs__tab--active {
+  background: var(--color-primary);
+  color: #FDF9F2;
+}
+
+.res-tabs__tab--active:hover {
+  background: var(--color-primary-dark);
+  color: #FDF9F2;
+}
+
+.res-tabs__count {
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: rgba(148, 163, 184, 0.2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.res-tabs__tab--active .res-tabs__count {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .dashboard-bento,
+  .room-hero,
+  .room-top {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-panel__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .bento-stats,
+  .booking-stepper {
+    grid-template-columns: 1fr;
+  }
+
+  .student-hero {
+    padding: 24px 20px;
+  }
+
+  .ticket-card {
+    grid-template-columns: 66px minmax(0, 1fr);
+  }
+
+  .ticket-card__actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .filter-panel__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-panel__field--wide {
+    grid-column: span 1;
+  }
+
+  .filter-panel__toggle-row {
+    display: flex;
+  }
+
+  .filter-panel__body[data-collapsed="true"] {
+    display: none;
+  }
+}

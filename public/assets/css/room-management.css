@@ -1,0 +1,170 @@
+/* ==========================================================================
+   room-management.css — Admin Rooms, Floors, Facilities, Hours & Closures
+   ========================================================================== */
+
+/* Sub-navigation Pill Strip (.rooms-nav) */
+.rooms-nav,
+.rooms-subnav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px;
+  margin-bottom: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.rooms-nav__link,
+.rooms-subnav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  text-decoration: none;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.rooms-nav__link:hover,
+.rooms-subnav__link:hover {
+  background: var(--color-surface-subtle);
+  color: var(--color-heading);
+}
+
+.rooms-nav__link--active,
+.rooms-subnav__link--active {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.rooms-nav__link--active:hover,
+.rooms-subnav__link--active:hover {
+  background: var(--color-primary-dark);
+  color: #fff;
+}
+
+.rooms-nav__link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Table Actions & Metadata */
+.rooms-table__actions,
+.table-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.rooms-table__actions form {
+  margin: 0;
+  display: inline-flex;
+}
+
+.rooms-meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-muted);
+  margin-top: 2px;
+}
+
+/* Operating Hours Editor (.oh-day, .oh-list, .oh-row) */
+.oh-day {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  margin: 0 0 var(--space-4);
+  background: var(--color-surface);
+}
+
+.oh-day legend {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--color-heading);
+  padding: 0 8px;
+}
+
+.oh-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.oh-list:empty::after {
+  content: 'Closed on this day — add an interval to open bookings.';
+  font-size: var(--font-size-xs);
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+.oh-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.oh-row .form-control {
+  width: auto;
+  min-width: 130px;
+}
+
+.oh-sep {
+  color: var(--color-muted);
+  font-weight: 700;
+}
+
+.oh-day__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Management Forms & Check Chips */
+.management-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: var(--space-5);
+}
+
+.management-form-card {
+  max-width: 780px;
+}
+
+.facility-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.facility-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-tint);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.facility-check:has(input:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
